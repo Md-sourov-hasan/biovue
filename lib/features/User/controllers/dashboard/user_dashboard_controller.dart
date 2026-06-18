@@ -128,9 +128,12 @@ class UserDashboardController extends GetxController {
 
       overviewData.value = results[0] as UserOverviewModel?;
       if (overviewData.value != null) {
-        print("Overview data fetched successfully");
+        final summary = overviewData.value!.data.summary;
+        print('\x1B[96m==================================================\x1B[0m');
+        print('\x1B[92m💚 [UserOverview API Success] Wellness Score: ${summary.wellnessScore}/${summary.wellnessMax} | Trend: ${summary.wellnessTrend}\x1B[0m');
+        print('\x1B[96m==================================================\x1B[0m');
       } else {
-        print("Overview data is null");
+        print('\x1B[31m❤️ [UserOverview API Error] Overview data is null\x1B[0m');
       }
 
       chartData.value = results[1] as UserOverviewChartModel?;

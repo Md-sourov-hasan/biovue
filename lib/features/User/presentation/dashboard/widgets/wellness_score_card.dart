@@ -16,6 +16,8 @@ class WellnessScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint(
+        '\x1B[94m💙 [WellnessScoreCard Build] \x1B[92mScore: ${score.toInt()}/${maxScore.toInt()} \x1B[93m| Trend: $trend\x1B[0m');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),

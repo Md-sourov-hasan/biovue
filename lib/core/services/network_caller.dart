@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 
@@ -260,34 +261,19 @@ class NetworkCaller {
   }
 
   void _logResponse(Response response) {
-    AppLoggerHelper.debug('Status: ${response.statusCode}');
+    final String url = response.request?.url.toString() ?? 'Unknown URL';
+    final String method = response.request?.method ?? 'Unknown Method';
+    final int status = response.statusCode;
 
-    final String rawBody = response.body;
-    if (rawBody.isEmpty) {
-      AppLoggerHelper.debug('Body: <empty>');
-      return;
-    }
+    final bool isSuccess = status >= 200 && status < 300;
+    final String methodColor = '\x1B[96m'; // Cyan
+    final String statusColor = isSuccess ? '\x1B[92m' : '\x1B[91m'; // Green for success, Red for error
+    final String bodyColor = '\x1B[93m'; // Yellow
+    final String reset = '\x1B[0m';
 
-    final String compactBody = rawBody.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300 &&
-        compactBody.length > _responseLogPreviewLimit) {
-      AppLoggerHelper.debug(
-        'Body: [success response omitted, ${compactBody.length} chars]',
-      );
-      return;
-    }
-
-    if (compactBody.length <= _responseLogPreviewLimit) {
-      AppLoggerHelper.debug('Body: $compactBody');
-      return;
-    }
-
-    final String preview = compactBody.substring(0, _responseLogPreviewLimit);
-    final int remainingLength = compactBody.length - _responseLogPreviewLimit;
-    AppLoggerHelper.debug(
-      'Body: $preview... [truncated $remainingLength chars]',
-    );
+    debugPrint('$methodColor[API Response] $method $url$reset');
+    debugPrint('${statusColor}Status Code: $status$reset');
+    debugPrint('${bodyColor}Response Body: ${response.body}$reset');
   }
 
   Map<String, dynamic>? _asStringKeyedMap(dynamic value) {

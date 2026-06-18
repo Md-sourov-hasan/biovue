@@ -1,8 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:biovue/core/apiendpoind/api_endpoints.dart';
 import 'package:biovue/core/services/storage_service.dart';
-import 'package:biovue/core/utils/logging/logger.dart';
 import 'package:biovue/features/User/presentation/dashboard/models/premium_offer_banner_model.dart';
 import 'package:biovue/features/User/presentation/dashboard/models/user_overview_chart_model.dart';
 import 'package:biovue/features/User/presentation/dashboard/models/user_overview_model.dart';
@@ -28,12 +28,17 @@ class UserDashboardService {
 
       final http.StreamedResponse response = await request.send();
       final String responseBody = await response.stream.bytesToString();
-      AppLoggerHelper.debug('banner: response $responseBody');
-      print('fetchBannerImages Status Code: ${response.statusCode}');
+      
+      final String methodColor = '\x1B[96m'; // Cyan
+      final String statusColor = response.statusCode == 200 ? '\x1B[92m' : '\x1B[91m'; // Green/Red
+      final String bodyColor = '\x1B[93m'; // Yellow
+      final String reset = '\x1B[0m';
+
+      debugPrint('$methodColor[API Response] GET ${ApiEndpoints.banner}$reset');
+      debugPrint('${statusColor}Status Code: ${response.statusCode}$reset');
+      debugPrint('${bodyColor}Response Body: $responseBody$reset');
 
       if (response.statusCode != 200) {
-        print('fetchBannerImages Error: ${response.reasonPhrase}');
-        print('fetchBannerImages Response Body: $responseBody');
         return const <PremiumOfferBannerModel>[];
       }
 
@@ -51,8 +56,12 @@ class UserDashboardService {
               item.imageUrl.isNotEmpty)
           .toList(growable: false);
     } catch (e, stackTrace) {
-      print('fetchBannerImages Exception: $e');
-      print('fetchBannerImages StackTrace: $stackTrace');
+      debugPrint('==================================================');
+      debugPrint('[API GET Exception] fetchBanners');
+      debugPrint('URL: ${ApiEndpoints.banner}');
+      debugPrint('Exception: $e');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('==================================================');
       return const <PremiumOfferBannerModel>[];
     }
   }
@@ -61,7 +70,7 @@ class UserDashboardService {
     try {
       final String? token = StorageService.token;
       if (token == null || token.isEmpty) {
-        print("fetchOverview: Token is null or empty");
+        debugPrint("fetchOverview: Token is null or empty");
         return null;
       }
 
@@ -74,7 +83,7 @@ class UserDashboardService {
 
       var request = http.Request(
         'GET',
-        Uri.parse(ApiEndpoints.userDashboardOverview),
+        Uri.parse(ApiEndpoints.healthReport),
       );
 
       request.headers.addAll(headers);
@@ -82,26 +91,35 @@ class UserDashboardService {
       http.StreamedResponse response = await request.send();
 
       var responseBody = await response.stream.bytesToString();
-      print('fetchOverview Status Code: ${response.statusCode}');
-      print('fetchOverview Response length: ${responseBody.length}');
+      
+      final String methodColor = '\x1B[96m'; // Cyan
+      final String statusColor = response.statusCode == 200 ? '\x1B[92m' : '\x1B[91m'; // Green/Red
+      final String bodyColor = '\x1B[93m'; // Yellow
+      final String reset = '\x1B[0m';
+
+      debugPrint('$methodColor[API Response] GET ${ApiEndpoints.healthReport}$reset');
+      debugPrint('${statusColor}Status Code: ${response.statusCode}$reset');
+      debugPrint('${bodyColor}Response Body: $responseBody$reset');
 
       if (response.statusCode == 200) {
         try {
           var jsonData = json.decode(responseBody);
           return UserOverviewModel.fromJson(jsonData);
         } catch (parseError, parseTrace) {
-          print('fetchOverview Parse Error: $parseError');
-          print('fetchOverview Parse StackTrace: $parseTrace');
+          debugPrint('[API Parser Error] fetchOverview: $parseError');
+          debugPrint('StackTrace: $parseTrace');
           return null;
         }
       } else {
-        print('fetchOverview Error: ${response.reasonPhrase}');
-        print('fetchOverview Response Body: $responseBody');
         return null;
       }
     } catch (e, stackTrace) {
-      print('fetchOverview Exception: $e');
-      print('fetchOverview StackTrace: $stackTrace');
+      debugPrint('==================================================');
+      debugPrint('[API GET Exception] fetchOverview');
+      debugPrint('URL: ${ApiEndpoints.healthReport}');
+      debugPrint('Exception: $e');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('==================================================');
       return null;
     }
   }
@@ -111,7 +129,7 @@ class UserDashboardService {
     try {
       final String? token = StorageService.token;
       if (token == null || token.isEmpty) {
-        print("fetchOverviewChart: Token is null or empty");
+        debugPrint("fetchOverviewChart: Token is null or empty");
         return null;
       }
 
@@ -132,26 +150,35 @@ class UserDashboardService {
       http.StreamedResponse response = await request.send();
 
       var responseBody = await response.stream.bytesToString();
-      print('fetchOverviewChart Status Code: ${response.statusCode}');
-      print('fetchOverviewChart Response length: ${responseBody.length}');
+      
+      final String methodColor = '\x1B[96m'; // Cyan
+      final String statusColor = response.statusCode == 200 ? '\x1B[92m' : '\x1B[91m'; // Green/Red
+      final String bodyColor = '\x1B[93m'; // Yellow
+      final String reset = '\x1B[0m';
+
+      debugPrint('$methodColor[API Response] GET ${ApiEndpoints.userDashboardChart}?days=$days$reset');
+      debugPrint('${statusColor}Status Code: ${response.statusCode}$reset');
+      debugPrint('${bodyColor}Response Body: $responseBody$reset');
 
       if (response.statusCode == 200) {
         try {
           var jsonData = json.decode(responseBody);
           return UserOverviewChartModel.fromJson(jsonData);
         } catch (parseError, parseTrace) {
-          print('fetchOverviewChart Parse Error: $parseError');
-          print('fetchOverviewChart Parse StackTrace: $parseTrace');
+          debugPrint('[API Parser Error] fetchOverviewChart: $parseError');
+          debugPrint('StackTrace: $parseTrace');
           return null;
         }
       } else {
-        print('fetchOverviewChart Error: ${response.reasonPhrase}');
-        print('fetchOverviewChart Response Body: $responseBody');
         return null;
       }
     } catch (e, stackTrace) {
-      print('fetchOverviewChart Exception: $e');
-      print('fetchOverviewChart StackTrace: $stackTrace');
+      debugPrint('==================================================');
+      debugPrint('[API GET Exception] fetchOverviewChart');
+      debugPrint('URL: ${ApiEndpoints.userDashboardChart}?days=$days');
+      debugPrint('Exception: $e');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('==================================================');
       return null;
     }
   }

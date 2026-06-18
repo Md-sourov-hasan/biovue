@@ -142,6 +142,15 @@ String _resolveDaysActive(dynamic raw, Map<String, dynamic> root) {
     return text;
   }
 
+  // Support for logs_summary -> activity_days in health-report API response
+  final dynamic logsSummary = root['logs_summary'] ?? root['logsSummary'];
+  if (logsSummary is Map) {
+    final String actDays = (logsSummary['activity_days'] ?? logsSummary['activityDays'] ?? '').toString().trim();
+    if (actDays.isNotEmpty) {
+      return actDays;
+    }
+  }
+
   final int current = _toInt(
     root['days_active_current'] ?? root['active_days'] ?? root['current_days'],
   );
@@ -256,13 +265,15 @@ class OverviewNutrition {
 
   factory OverviewNutrition.fromJson(Map<String, dynamic> json) =>
       OverviewNutrition(
-        lastMealBalance:
-            (json['quality'] ?? json['last_meal_balance'])?.toString() ?? '',
-        proteinServings: _toInt(json['protein_servings']),
-        status: json['status']?.toString() ?? '',
+        lastMealBalance: (json['quality'] ?? json['last_meal_balance'])?.toString() ?? 
+            (json['total_calories'] != null ? '${json['total_calories']} kcal' : ''),
+        proteinServings: _toInt(json['protein_servings'] ?? json['total_protein']),
+        status: json['status']?.toString() ?? 
+            (json['total_protein'] != null ? 'Protein: ${json['total_protein']}g' : ''),
         lastMeal: json['last_meal']?.toString() ?? '',
-        avgCalories: json['avg_calories']?.toString() ?? '',
-        note: (json['note'] ?? json['status'])?.toString() ?? '',
+        avgCalories: (json['avg_calories'] ?? (json['total_carbs'] != null ? 'Carbs: ${json['total_carbs']}g' : null))?.toString() ?? '',
+        note: (json['note'] ?? json['status'])?.toString() ?? 
+            (json['total_fat'] != null ? 'Fat: ${json['total_fat']}g' : ''),
       );
 }
 
@@ -309,7 +320,7 @@ class OverviewHydration {
 
   factory OverviewHydration.fromJson(Map<String, dynamic> json) =>
       OverviewHydration(
-        currentGlasses: _toInt(json['current_glasses']),
+        currentGlasses: _toInt(json['current_glasses'] ?? json['current']),
         target: json['target']?.toString() ?? '',
       );
 }
