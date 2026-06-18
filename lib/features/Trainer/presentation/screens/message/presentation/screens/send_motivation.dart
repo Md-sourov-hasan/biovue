@@ -4,7 +4,7 @@ import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/Trainer/presentation/screens/message/controllers/send_motivation_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sizer/sizer.dart';
 
 class SendMotivationScreen extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'package:biovue/features/Trainer/presentation/screens/programs/presentati
 import 'package:biovue/features/Trainer/presentation/screens/programs/presentation/program_edit.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sizer/sizer.dart';
 
 import 'package:biovue/core/common/widgets/common_appbar.dart';

@@ -3,7 +3,7 @@ import 'package:biovue/core/common/widgets/profile_placeholder_widgets.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sizer/sizer.dart';
 
 class UserMassage extends StatelessWidget {

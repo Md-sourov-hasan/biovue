@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:biovue/core/utils/constants/colors.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum SubscriptionFeatureState {
   included,

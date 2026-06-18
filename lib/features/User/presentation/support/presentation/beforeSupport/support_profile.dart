@@ -13,7 +13,7 @@ import 'package:biovue/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SupportProfileScreen extends StatelessWidget {
   const SupportProfileScreen({

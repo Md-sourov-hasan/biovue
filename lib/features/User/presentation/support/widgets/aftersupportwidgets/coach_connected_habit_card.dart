@@ -2,7 +2,7 @@ import 'package:biovue/core/common/styles/global_text_style.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/User/presentation/support/models/support_professional.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class CoachConnectedHabitCard extends StatelessWidget {
   const CoachConnectedHabitCard({

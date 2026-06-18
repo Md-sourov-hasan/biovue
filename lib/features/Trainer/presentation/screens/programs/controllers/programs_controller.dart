@@ -4,7 +4,7 @@ import 'package:biovue/features/Trainer/presentation/screens/programs/data/model
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/services/program_sets_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 export 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_sets_model.dart';
 

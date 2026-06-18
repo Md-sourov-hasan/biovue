@@ -3,7 +3,7 @@ import 'package:biovue/core/common/widgets/custom_button.dart';
 import 'package:biovue/features/User/presentation/goals/presentation/habit/models/habit_model.dart';
 import 'package:biovue/features/User/presentation/goals/presentation/habit/widgets/habit_status_chip.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HabitSectionHeaderCard extends StatelessWidget {
   const HabitSectionHeaderCard({

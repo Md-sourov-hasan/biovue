@@ -19,7 +19,7 @@ import 'package:biovue/features/nutritionist/presentation/screens/food_log_scree
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HabitProgressScreen extends StatelessWidget {
   const HabitProgressScreen({super.key});

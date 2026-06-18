@@ -11,7 +11,7 @@ import 'package:biovue/features/User/widgets/user_plan_feature_gate.dart';
 import 'package:biovue/features/nutritionist/presentation/screens/food_log_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HabitDetailsScreen extends StatelessWidget {
   const HabitDetailsScreen({super.key});

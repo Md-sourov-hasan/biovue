@@ -9,7 +9,7 @@ import 'package:biovue/features/User/presentation/goals/presentation/habit/widge
 import 'package:biovue/features/User/widgets/user_appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HabitTrainerProgressScreen extends StatelessWidget {
   const HabitTrainerProgressScreen({super.key});

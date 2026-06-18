@@ -5,7 +5,7 @@ import 'package:biovue/core/common/widgets/app_drawer_components.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class GlobalAppDrawer extends StatelessWidget {
   final int selectedIndex;

@@ -6,7 +6,7 @@ import 'package:biovue/features/User/presentation/menubar/controllers/user_menub
 import 'package:biovue/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class UserMenuBar extends StatelessWidget {
   const UserMenuBar({
