@@ -1,0 +1,1447 @@
+import 'dart:async';
+
+import 'package:biovue/core/common/styles/global_text_style.dart';
+import 'package:biovue/core/apiendpoind/api_endpoints.dart';
+import 'package:biovue/core/common/widgets/common_appbar.dart';
+import 'package:biovue/core/common/widgets/custom_button.dart';
+import 'package:biovue/core/common/widgets/profile_placeholder_widgets.dart';
+import 'package:biovue/core/common/widgets/shimmer.dart';
+import 'package:biovue/core/services/network_caller.dart';
+import 'package:biovue/core/services/storage_service.dart';
+import 'package:biovue/core/utils/constants/colors.dart';
+import 'package:biovue/features/User/controllers/plan/user_plan_access_controller.dart';
+import 'package:biovue/features/User/presentation/menubar/user_menubar.dart';
+import 'package:biovue/features/User/presentation/support/models/support_professional.dart';
+import 'package:biovue/features/User/presentation/support/presentation/beforeSupport/support_profile.dart';
+import 'package:biovue/core/models/user_model.dart';
+import 'package:biovue/features/User/widgets/user_plan_feature_gate.dart';
+import 'package:biovue/features/Trainer/presentation/screens/message/controllers/messaging_controller.dart';
+import 'package:biovue/features/Trainer/presentation/screens/message/presentation/screens/massage_details.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:get/get.dart';
+
+class UserSupportHubScreen extends StatelessWidget {
+  const UserSupportHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final UserSupportHubController controller =
+        Get.isRegistered<UserSupportHubController>()
+            ? Get.find<UserSupportHubController>()
+            : Get.put(UserSupportHubController());
+
+    return GetBuilder<UserSupportHubController>(
+      init: controller,
+      builder: (controller) => controller.buildView(context),
+    );
+  }
+}
+
+class UserSupportHubController extends GetxController {
+  final NetworkCaller _networkCaller = NetworkCaller();
+  bool _isLoading = true;
+  String? _errorMessage;
+  List<SupportProfessional> _recommendations = const <SupportProfessional>[];
+  String? _trendTitle;
+  String? _trendDescription;
+  bool _isConnectionsLoading = true;
+  String? _connectionsError;
+  List<_ConnectedProfessional> _connections = const <_ConnectedProfessional>[];
+  Map<String, bool> _verifiedCoachStates = const <String, bool>{};
+
+  Set<String> get _connectedIds => _connections
+      .map((item) => item.id.trim())
+      .where((id) => id.isNotEmpty)
+      .toSet();
+
+  @override
+  void onInit() {
+    super.onInit();
+    unawaited(_bootstrapSupportData());
+  }
+
+  Future<void> _bootstrapSupportData() async {
+    final UserPlanAccessController planAccess =
+        UserPlanAccessController.ensureRegistered();
+    await planAccess.refreshIfNeeded();
+    if (planAccess.isFeatureLocked(UserPlanFeature.support)) {
+      if (isClosed) return;
+      _isLoading = false;
+      _isConnectionsLoading = false;
+      update();
+      return;
+    }
+    await _fetchRecommendations();
+    await _fetchConnections();
+  }
+
+  Future<void> _fetchRecommendations() async {
+    _isLoading = true;
+    _errorMessage = null;
+    _verifiedCoachStates = const <String, bool>{};
+    update();
+
+    try {
+      final userId = StorageService.userId?.trim() ?? '';
+      if (userId.isEmpty) {
+        _isLoading = false;
+        _errorMessage = 'User ID not found. Please login again.';
+        update();
+        return;
+      }
+
+      final response = await _networkCaller.getRequest(
+        ApiEndpoints.recommendSupport(userId),
+        timeoutSeconds: 120,
+      );
+      if (!response.isSuccess) {
+        final String message = response.errorMessage.trim().isNotEmpty
+            ? response.errorMessage
+            : 'Failed to load recommendations';
+        _isLoading = false;
+        _errorMessage = message;
+        update();
+        return;
+      }
+
+      final dynamic body = response.responseData;
+      if (body is! Map) {
+        _isLoading = false;
+        _errorMessage = 'Invalid response format';
+        update();
+        return;
+      }
+
+      final Map<String, dynamic> json =
+          body.map((key, value) => MapEntry(key.toString(), value));
+      final Map<String, dynamic> trend =
+          _asStringMap(json['trend']) ?? <String, dynamic>{};
+      final List<dynamic> suggestions = _extractSuggestionItems(json);
+      debugPrint(
+        '[SupportHub] Recommendation response keys: ${json.keys.toList()}',
+      );
+      debugPrint(
+        '[SupportHub] Recommendation items found: ${suggestions.length}',
+      );
+      final List<SupportProfessional> mapped = suggestions
+          .map((item) => _asStringMap(item))
+          .whereType<Map<String, dynamic>>()
+          .map(_mapSuggestionToProfessional)
+          .toList();
+      final List<SupportProfessional> resolved =
+          _markConnectedRecommendations(mapped);
+
+      _isLoading = false;
+      _recommendations = resolved;
+      _connections = _withResolvedConnectionRoles(_connections);
+      _trendTitle = _readString(trend['topic']);
+      _trendDescription = _readString(trend['description']);
+      update();
+
+      _fetchCoachVerificationStates(resolved);
+    } catch (error) {
+      debugPrint('[SupportHub] Recommendation fetch error: $error');
+      _isLoading = false;
+      _errorMessage = 'Unable to load recommendations. Please try again.';
+      update();
+    }
+  }
+
+  List<dynamic> _extractSuggestionItems(Map<String, dynamic> json) {
+    final List<dynamic> collected = <dynamic>[];
+
+    void addAllFrom(dynamic value) {
+      if (value is List) {
+        collected.addAll(value);
+      }
+    }
+
+    addAllFrom(json['suggestions']);
+    addAllFrom(json['onsite']);
+    addAllFrom(json['remote']);
+    addAllFrom(json['both']);
+
+    final dynamic data = json['data'];
+    if (collected.isEmpty && data is List) {
+      collected.addAll(data);
+    }
+
+    return collected;
+  }
+
+  Future<void> _fetchConnections() async {
+    _isConnectionsLoading = true;
+    _connectionsError = null;
+    update();
+
+    try {
+      final token = StorageService.token?.trim() ?? '';
+      if (token.isEmpty) {
+        _isConnectionsLoading = false;
+        _connectionsError = 'Authentication required';
+        update();
+        return;
+      }
+
+      final response = await _networkCaller.getRequest(
+        ApiEndpoints.getMyConnection,
+        token: 'Bearer $token',
+      );
+
+      if (!response.isSuccess) {
+        final String message = response.errorMessage.trim().isNotEmpty
+            ? response.errorMessage
+            : 'Failed to load connections';
+        _isConnectionsLoading = false;
+        _connectionsError = message;
+        update();
+        return;
+      }
+
+      final dynamic body = response.responseData;
+      if (body is! Map) {
+        _isConnectionsLoading = false;
+        _connectionsError = 'Invalid response format';
+        update();
+        return;
+      }
+
+      final Map<String, dynamic> json =
+          body.map((key, value) => MapEntry(key.toString(), value));
+      final List<dynamic> data =
+          json['data'] is List ? json['data'] as List : <dynamic>[];
+
+      final List<_ConnectedProfessional> mapped = data
+          .map((item) => _asStringMap(item))
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (item) => _ConnectedProfessional(
+              id: _readString(item['id']),
+              name: _readString(item['name']),
+              email: _readString(item['email']),
+              imageUrl: _readString(item['image_url']),
+              role: _connectedRoleLabel(_readString(item['id'])),
+              status: 'Active',
+            ),
+          )
+          .toList();
+
+      _isConnectionsLoading = false;
+      _connections = _withResolvedConnectionRoles(mapped);
+      _recommendations = _markConnectedRecommendations(_recommendations);
+      update();
+
+      _enrichConnectionsWithDetails(mapped);
+    } catch (_) {
+      _isConnectionsLoading = false;
+      _connectionsError = 'Unable to load connections.';
+      update();
+    }
+  }
+
+  Future<void> _enrichConnectionsWithDetails(
+      List<_ConnectedProfessional> base) async {
+    if (base.isEmpty) return;
+
+    final String token = StorageService.token?.trim() ?? '';
+    final String? authHeader = token.isNotEmpty ? 'Bearer $token' : null;
+
+    try {
+      final List<_ConnectedProfessional> updated = await Future.wait(
+        base.map((item) async {
+          final response = await _networkCaller.getRequest(
+            ApiEndpoints.supportDetails(item.id),
+            token: authHeader,
+          );
+
+          if (!response.isSuccess) return item;
+          final dynamic body = response.responseData;
+          if (body is! Map) return item;
+          final Map<String, dynamic> json =
+              body.map((key, value) => MapEntry(key.toString(), value));
+          final Map<String, dynamic> data =
+              _asStringMap(json['data']) ?? <String, dynamic>{};
+
+          return item.copyWith(
+            email: _readString(data['email']),
+            imageUrl: _readString(data['profile_image']),
+          );
+        }),
+      );
+
+      if (isClosed) return;
+      _connections = updated;
+      update();
+    } catch (_) {
+      // Keep base list if enrichment fails.
+    }
+  }
+
+  Map<String, dynamic>? _asStringMap(dynamic value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.map(
+        (dynamic key, dynamic mapValue) => MapEntry(key.toString(), mapValue),
+      );
+    }
+    return null;
+  }
+
+  String _readString(dynamic value) {
+    if (value == null) return '';
+    final String text = value.toString().trim();
+    return text == 'null' ? '' : text;
+  }
+
+  int? _readInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString().trim());
+  }
+
+  String? get _authorizationToken {
+    final String token = (StorageService.token ?? '').trim();
+    if (token.isEmpty) {
+      return null;
+    }
+
+    final String tokenType = (StorageService.tokenType ?? 'Bearer').trim();
+    if (tokenType.isEmpty) {
+      return 'Bearer $token';
+    }
+
+    return '${tokenType[0].toUpperCase()}${tokenType.substring(1)} $token';
+  }
+
+  double? _readDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString());
+  }
+
+  List<String> _readStringList(dynamic value) {
+    if (value is List) {
+      return value
+          .map((item) => item?.toString().trim() ?? '')
+          .where((item) => item.isNotEmpty && item != 'null')
+          .toList();
+    }
+    return const <String>[];
+  }
+
+  SupportProfessional _mapSuggestionToProfessional(
+      Map<String, dynamic> suggestion) {
+    final Map<String, dynamic> professional =
+        _asStringMap(suggestion['professional']) ?? <String, dynamic>{};
+    final Map<String, dynamic> profile =
+        _asStringMap(professional['profile']) ?? <String, dynamic>{};
+
+    final String id = _readString(professional['id']).isNotEmpty
+        ? _readString(professional['id'])
+        : _readString(suggestion['professional_id']);
+    final String name = _readString(professional['name']).isNotEmpty
+        ? _readString(professional['name'])
+        : 'Unknown';
+    final String professionType = _readString(
+      professional['profession_type'] ?? suggestion['professional_type'],
+    );
+    final String priority = _readString(suggestion['priority']);
+    final bool isHigh = priority.toLowerCase() == 'high';
+    final double? relevanceScore = _readDouble(suggestion['relevance_score']);
+    final String rating = relevanceScore == null
+        ? '4.9'
+        : (relevanceScore / 20).clamp(0, 5).toStringAsFixed(1);
+
+    return SupportProfessional(
+      id: id.isNotEmpty ? id : 'unknown',
+      name: name,
+      role: _formatRole(professionType),
+      imageAsset: _imageForProfession(professionType),
+      rating: rating,
+      quote: _readString(suggestion['match_reason']).isNotEmpty
+          ? _readString(suggestion['match_reason'])
+          : 'Recommended for you based on your profile.',
+      priorityLabel: _formatPriorityLabel(priority),
+      priorityIsHigh: isHigh,
+      isConnected: false,
+      specialties: _readStringList(profile['specialties']),
+      coachActions: _readStringList(profile['services']),
+    );
+  }
+
+  String _formatRole(String professionType) {
+    final String raw = professionType.trim();
+    if (raw.isEmpty) return 'PROFESSIONAL';
+    return raw.replaceAll('_', ' ').toUpperCase();
+  }
+
+  String _formatPriorityLabel(String priority) {
+    final String normalized = priority.trim();
+    if (normalized.isEmpty) return 'RECOMMENDED';
+    return '${normalized.toUpperCase()} PRIORITY';
+  }
+
+  String _imageForProfession(String professionType) {
+    switch (professionType.trim().toLowerCase()) {
+      case 'trainer_coach':
+        return 'assets/images/banner2.jpg';
+      case 'supplement_supplier':
+        return 'assets/images/banner3.jpg';
+      default:
+        return '';
+    }
+  }
+
+  Future<void> _fetchCoachVerificationStates(
+      List<SupportProfessional> source) async {
+    final String? authHeader = _authorizationToken;
+    if (authHeader == null || source.isEmpty) {
+      return;
+    }
+
+    final List<String> ids = source
+        .map((coach) => coach.id.trim())
+        .where((id) => id.isNotEmpty && int.tryParse(id) != null)
+        .toSet()
+        .toList();
+
+    if (ids.isEmpty) {
+      return;
+    }
+
+    try {
+      final List<MapEntry<String, bool>> verificationEntries =
+          await Future.wait<MapEntry<String, bool>>(
+        ids.map((id) async {
+          final response = await _networkCaller.getRequest(
+            ApiEndpoints.getMyProfile(id),
+            token: authHeader,
+          );
+
+          if (!response.isSuccess) {
+            return MapEntry<String, bool>(id, false);
+          }
+
+          final Map<String, dynamic>? root =
+              _asStringMap(response.responseData);
+          final Map<String, dynamic>? data =
+              _asStringMap(root?['data'] ?? root ?? <String, dynamic>{});
+          final int? planId = _readInt(data?['plan_id']);
+          return MapEntry<String, bool>(id, planId != null && planId > 0);
+        }),
+      );
+
+      if (isClosed) return;
+      _verifiedCoachStates = Map<String, bool>.fromEntries(
+        verificationEntries,
+      );
+      update();
+    } catch (_) {
+      // Keep recommendation cards visible without verified badges.
+    }
+  }
+
+  bool _isCoachVerified(String coachId) =>
+      _verifiedCoachStates[coachId.trim()] ?? false;
+
+  String _connectedRoleLabel(String professionalId) {
+    final String id = professionalId.trim();
+    final SupportProfessional? match = _recommendations
+        .where((item) => item.id.trim() == id)
+        .cast<SupportProfessional?>()
+        .firstWhere((item) => item != null, orElse: () => null);
+    final String role = (match?.role ?? '').toLowerCase();
+    if (role.contains('trainer')) return 'Primary Coach';
+    if (role.contains('nutrition')) return 'Nutrition Specialist';
+    if (role.contains('physician')) return 'Primary Physician';
+    if (role.contains('supplier')) return 'Supplement Specialist';
+    return 'Support Professional';
+  }
+
+  List<_ConnectedProfessional> _withResolvedConnectionRoles(
+      List<_ConnectedProfessional> source) {
+    return source
+        .map((item) => item.copyWith(role: _connectedRoleLabel(item.id)))
+        .toList();
+  }
+
+  List<SupportProfessional> _markConnectedRecommendations(
+      List<SupportProfessional> source) {
+    final Set<String> connected = _connectedIds;
+    return source.map((coach) {
+      final bool isConnected = connected.contains(coach.id.trim());
+      if (coach.isConnected == isConnected) return coach;
+      return SupportProfessional(
+        id: coach.id,
+        name: coach.name,
+        role: coach.role,
+        imageAsset: coach.imageAsset,
+        rating: coach.rating,
+        quote: coach.quote,
+        priorityLabel: isConnected ? 'ALREADY CONNECTED' : coach.priorityLabel,
+        priorityIsHigh: isConnected ? false : coach.priorityIsHigh,
+        isConnected: isConnected,
+        specialties: coach.specialties,
+        coachActions: coach.coachActions,
+      );
+    }).toList();
+  }
+
+  Widget buildView(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F6F9),
+      appBar: const GlobalAppBar(
+        showMenuIcon: true,
+        showUserActions: true,
+        hasNotification: false,
+      ),
+      drawer: const UserMenuBar(selectedIndex: 5),
+      body: SafeArea(
+        child: UserPlanFeatureGate(
+          feature: UserPlanFeature.support,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Support',
+                  style: appBoldStyle(
+                    fontSize: 34 / 2,
+                    lineHeight: 24,
+                    color: AppColors.uiTitle,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Get personalized help based on your health data',
+                  style: appRegularStyle(
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: AppColors.uiMuted,
+                  ),
+                ),
+                if ((_trendTitle ?? '').isNotEmpty ||
+                    (_trendDescription ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _TrendCard(
+                    title: _trendTitle ?? '',
+                    description: _trendDescription ?? '',
+                  ),
+                ],
+
+                const SizedBox(height: 18),
+                _SectionTitle(
+                  title: 'Recommended for you',
+                  subtitle:
+                      'Based on your health data and projections, these professionals can help you most right now.',
+                  icon: Icons.star,
+                ),
+                const SizedBox(height: 8),
+                ..._buildRecommendationList(),
+                const SizedBox(height: 16),
+                Text(
+                  'Your support team',
+                  style: appSemiBoldStyle(
+                    fontSize: 16,
+                    lineHeight: 20,
+                    color: AppColors.uiTitle,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ..._buildConnectionsList(),
+                // const SizedBox(height: 8),
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: Text(
+                //         'Browse all professionals',
+                //         style: appSemiBoldStyle(
+                //           fontSize: 16,
+                //           lineHeight: 20,
+                //           color: AppColors.uiTitle,
+                //         ),
+                //       ),
+                //     ),
+                //     Text(
+                //       'View More',
+                //       style: appMediumStyle(
+                //         fontSize: 12,
+                //         lineHeight: 16,
+                //         color: const Color(0xFF06B0CC),
+                //       ),
+                //     ),
+                //   ],
+                // ),
+                // const SizedBox(height: 4),
+                // Text(
+                //   'Discover expert help across the BioVue network.',
+                //   style: appRegularStyle(
+                //     fontSize: 12,
+                //     lineHeight: 16,
+                //     color: AppColors.uiMuted,
+                //   ),
+                // ),
+                // const SizedBox(height: 10),
+                // ...SupportData.browse.map(
+                //   (item) => Padding(
+                //     padding: const EdgeInsets.only(bottom: 10),
+                //     child: _BrowseCard(
+                //       item: item,
+                //       onTapAction: () {
+                //         if (item.role == 'SUPPLEMENT SHOP') return;
+                //         Get.to(() => SupportProfileScreen(coach: item));
+                //       },
+                //     ),
+                //   ),
+                // ),
+                // const SizedBox(height: 8),
+                // Container(
+                //   padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                //   decoration: BoxDecoration(
+                //     color: const Color(0xFFDFF2F6),
+                //     borderRadius: BorderRadius.circular(12),
+                //     border: Border.all(color: const Color(0xFFC4E6F1)),
+                //   ),
+                //   child: Row(
+                //     crossAxisAlignment: CrossAxisAlignment.start,
+                //     children: [
+                //       Container(
+                //         height: 30,
+                //         width: 30,
+                //         decoration: BoxDecoration(
+                //           color: const Color(0xFF08B2C2),
+                //           borderRadius: BorderRadius.circular(8),
+                //         ),
+                //         child: const Icon(
+                //           Icons.favorite_border,
+                //           color: Colors.white,
+                //           size: 17,
+                //         ),
+                //       ),
+                //       const SizedBox(width: 10),
+                //       Expanded(
+                //         child: Column(
+                //           crossAxisAlignment: CrossAxisAlignment.start,
+                //           children: [
+                //             Text(
+                //               'Why professional support matters',
+                //               style: appSemiBoldStyle(
+                //                 fontSize: 15,
+                //                 lineHeight: 18,
+                //                 color: AppColors.uiTitle,
+                //               ),
+                //             ),
+                //             const SizedBox(height: 3),
+                //             Text(
+                //               'Working with a coach or clinic can dramatically improve your progress and long-term outcomes. BioVue data shows users with dedicated support hit their 5-year goals faster.',
+                //               style: appRegularStyle(
+                //                 fontSize: 12,
+                //                 lineHeight: 18,
+                //                 color: const Color(0xFF3C4A5F),
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildRecommendationList() {
+    if (_isLoading) {
+      return List<Widget>.generate(
+        3,
+        (index) => const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: _RecommendedCoachCardShimmer(),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return <Widget>[
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFBED2FF)),
+          ),
+          child: Column(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red, size: 32),
+              const SizedBox(height: 8),
+              Text(
+                _errorMessage ?? 'Unable to load recommendations.',
+                textAlign: TextAlign.center,
+                style: appRegularStyle(
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: AppColors.uiMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 140,
+                child: CustomAppButton(
+                  text: 'Retry',
+                  onPressed: _fetchRecommendations,
+                  fillColor: const Color(0xFF18A8AA),
+                  textColor: Colors.white,
+                  suffixIcon: null,
+                  fontSize: 14,
+                  radious: 10,
+                  showShadow: false,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ];
+    }
+
+    if (_recommendations.isEmpty) {
+      return <Widget>[
+        Align(
+          alignment: Alignment.center,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              'No recommendations available yet.',
+              style: appRegularStyle(
+                fontSize: 13,
+                lineHeight: 18,
+                color: AppColors.uiMuted,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return _recommendations
+        .map(
+          (coach) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _RecommendedCoachCard(
+              coach: coach,
+              isVerified: _isCoachVerified(coach.id),
+              onViewProfile: () {
+                Get.to(() => SupportProfileScreen(coach: coach));
+              },
+            ),
+          ),
+        )
+        .toList();
+  }
+
+  List<Widget> _buildConnectionsList() {
+    if (_isConnectionsLoading) {
+      return List<Widget>.generate(
+        2,
+        (index) => const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: _ConnectedProfessionalCardShimmer(),
+        ),
+      );
+    }
+
+    if (_connectionsError != null) {
+      return <Widget>[
+        Text(
+          _connectionsError ?? 'Unable to load connections.',
+          style: appRegularStyle(
+            fontSize: 13,
+            lineHeight: 18,
+            color: AppColors.uiMuted,
+          ),
+        ),
+      ];
+    }
+
+    if (_connections.isEmpty) {
+      return <Widget>[
+        Align(
+          alignment: Alignment.center,
+          child: Text(
+            'No connected professionals yet.',
+            style: appRegularStyle(
+              fontSize: 13,
+              lineHeight: 18,
+              color: AppColors.uiMuted,
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return _connections
+        .map(
+          (item) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _ConnectedProfessionalCard(
+              data: item,
+              onMessageTap: () => _openSupportChat(item),
+              onShareGoalTap: () => _shareGoalWithCoach(item),
+            ),
+          ),
+        )
+        .toList();
+  }
+
+  void _openSupportChat(_ConnectedProfessional item) {
+    if (!Get.isRegistered<MessagingController>()) {
+      Get.put(MessagingController());
+    }
+
+    final int userId = int.tryParse(item.id) ?? 0;
+    final UserModel user = UserModel(
+      id: userId,
+      name: item.name.isNotEmpty ? item.name : 'User',
+      email: item.email.isNotEmpty ? item.email : 'N/A',
+      status: true,
+      termsAccepted: 0,
+      userType: 'professional',
+      createdAt: '',
+      updatedAt: '',
+      imageUrl: item.imageUrl.isNotEmpty ? item.imageUrl : null,
+      profile: null,
+      medicalHistory: null,
+    );
+
+    Get.to(() => MassageDetailsScreen(user: user));
+  }
+
+  Future<void> _shareGoalWithCoach(_ConnectedProfessional item) async {
+    if (!Get.isRegistered<MessagingController>()) {
+      Get.put(MessagingController());
+    }
+
+    final int userId = int.tryParse(item.id) ?? 0;
+    if (userId <= 0) {
+      EasyLoading.showError('We could not share your update right now.');
+      return;
+    }
+
+    final MessagingController messagingController =
+        Get.find<MessagingController>();
+    final bool sent = await messagingController.sendMessage(
+      userId,
+      'Hi ${item.name}, I have updated my goals. Please review and guide me on next steps.',
+    );
+
+    if (sent) {
+      EasyLoading.showSuccess(
+        'Your goal update was sent to ${item.name}.',
+      );
+      _openSupportChat(item);
+    }
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              height: 20,
+              width: 20,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6DEFF),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Icon(
+                icon,
+                color: const Color(0xFF6D39EA),
+                size: 16,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: appSemiBoldStyle(
+                fontSize: 16,
+                lineHeight: 20,
+                color: AppColors.uiTitle,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Text(
+          subtitle,
+          style: appRegularStyle(
+            fontSize: 12,
+            lineHeight: 18,
+            color: AppColors.uiMuted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TrendCard extends StatelessWidget {
+  const _TrendCard({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF3F5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFC4E6F1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.isNotEmpty ? title : "Today's trend",
+            style: appSemiBoldStyle(
+              fontSize: 14,
+              lineHeight: 18,
+              color: AppColors.uiTitle,
+            ),
+          ),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              description,
+              style: appRegularStyle(
+                fontSize: 12,
+                lineHeight: 18,
+                color: const Color(0xFF3C4A5F),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendedCoachCard extends StatelessWidget {
+  const _RecommendedCoachCard({
+    required this.coach,
+    required this.isVerified,
+    required this.onViewProfile,
+  });
+
+  final SupportProfessional coach;
+  final bool isVerified;
+  final VoidCallback onViewProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final badgeBackground = coach.isConnected
+        ? const Color(0xFFD6E3E7)
+        : coach.priorityIsHigh
+            ? const Color(0xFFFFE2E2)
+            : const Color(0xFFFFE8CE);
+    final badgeTextColor = coach.isConnected
+        ? const Color(0xFF5B6B73)
+        : coach.priorityIsHigh
+            ? const Color(0xFFE53935)
+            : const Color(0xFFCE7A06);
+    final buttonColor =
+        coach.isConnected ? const Color(0xFF62737A) : const Color(0xFF18A8AA);
+    final String buttonText =
+        coach.isConnected ? 'View Profile (Connected)' : 'View Profile';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBED2FF)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AppProfileImageFrame(
+                    width: 54,
+                    height: 54,
+                    assetPath: coach.imageAsset,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  if (isVerified)
+                    Positioned(
+                      right: -4,
+                      bottom: -4,
+                      child: Container(
+                        height: 22,
+                        width: 22,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0EB2C8),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          color: Colors.white,
+                          size: 12,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            coach.role,
+                            style: appBoldStyle(
+                              fontSize: 11,
+                              lineHeight: 14,
+                              color: AppColors.subscriptionTitle,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBackground,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            coach.priorityLabel,
+                            style: appMediumStyle(
+                              fontSize: 11,
+                              lineHeight: 12,
+                              color: badgeTextColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      coach.name,
+                      style: appSemiBoldStyle(
+                        fontSize: 16,
+                        lineHeight: 20,
+                        color: AppColors.uiTitle,
+                      ),
+                    ),
+                    if (isVerified) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDDF4FA),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.verified,
+                              size: 14,
+                              color: Color(0xFF03A9C9),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'VERIFIED',
+                              style: appSemiBoldStyle(
+                                fontSize: 11,
+                                lineHeight: 12,
+                                color: const Color(0xFF0199B8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Text(
+                      '"${coach.quote}"',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: appRegularStyle(
+                        fontSize: 12,
+                        lineHeight: 18,
+                        color: AppColors.uiMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: CustomAppButton(
+              text: buttonText,
+              onPressed: onViewProfile,
+              fillColor: buttonColor,
+              textColor: Colors.white,
+              suffixIcon: Icons.arrow_forward,
+              fontSize: 16 / 1.2,
+              radious: 10,
+              showShadow: false,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendedCoachCardShimmer extends StatelessWidget {
+  const _RecommendedCoachCardShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBED2FF)),
+      ),
+      child: AppShimmer(
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerBase,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            height: 12,
+                            width: 90,
+                            decoration: BoxDecoration(
+                              color: AppColors.shimmerBase,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            height: 16,
+                            width: 72,
+                            decoration: BoxDecoration(
+                              color: AppColors.shimmerBase,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 16,
+                        width: 160,
+                        decoration: BoxDecoration(
+                          color: AppColors.shimmerBase,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        height: 12,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: AppColors.shimmerBase,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.shimmerBase,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectedProfessional {
+  const _ConnectedProfessional({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.imageUrl,
+    required this.role,
+    required this.status,
+  });
+
+  final String id;
+  final String name;
+  final String email;
+  final String imageUrl;
+  final String role;
+  final String status;
+
+  _ConnectedProfessional copyWith({
+    String? email,
+    String? imageUrl,
+    String? role,
+  }) {
+    return _ConnectedProfessional(
+      id: id,
+      name: name,
+      email: email ?? this.email,
+      imageUrl: imageUrl ?? this.imageUrl,
+      role: role ?? this.role,
+      status: status,
+    );
+  }
+}
+
+class _ConnectedProfessionalCard extends StatelessWidget {
+  const _ConnectedProfessionalCard({
+    required this.data,
+    required this.onMessageTap,
+    required this.onShareGoalTap,
+  });
+
+  final _ConnectedProfessional data;
+  final VoidCallback onMessageTap;
+  final VoidCallback onShareGoalTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final String name = data.name.isNotEmpty ? data.name : 'N/A';
+    final String status = data.status.isNotEmpty ? data.status : 'N/A';
+    final bool hasImage = data.imageUrl.trim().isNotEmpty;
+    final String role =
+        data.role.trim().isNotEmpty ? data.role : 'Support Professional';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBED2FF)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              AppProfileImageFrame(
+                width: 52,
+                height: 52,
+                imageUrl: hasImage ? data.imageUrl : null,
+                borderRadius: BorderRadius.circular(10),
+                backgroundColor: const Color(0xFFE5E9F0),
+                iconColor: const Color(0xFF8A95A9),
+                icon: Icons.person_rounded,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: appSemiBoldStyle(
+                        fontSize: 18,
+                        lineHeight: 20,
+                        color: AppColors.uiTitle,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      role,
+                      style: appRegularStyle(
+                        fontSize: 13,
+                        lineHeight: 16,
+                        color: AppColors.uiMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Container(
+                          height: 8,
+                          width: 8,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF22C55E),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          status,
+                          style: appMediumStyle(
+                            fontSize: 12,
+                            lineHeight: 14,
+                            color: const Color(0xFF16A34A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onMessageTap,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF18A8AA),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 42),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                elevation: 0,
+              ),
+              icon: const Icon(Icons.chat_bubble_outline, size: 18),
+              label: Text(
+                'Message Coach',
+                style: appMediumStyle(
+                  fontSize: 15,
+                  lineHeight: 18,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConnectedProfessionalCardShimmer extends StatelessWidget {
+  const _ConnectedProfessionalCardShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBED2FF)),
+      ),
+      child: AppShimmer(
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.shimmerBase,
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 140,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: AppColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    width: 180,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: AppColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 70,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: AppColors.shimmerBase,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

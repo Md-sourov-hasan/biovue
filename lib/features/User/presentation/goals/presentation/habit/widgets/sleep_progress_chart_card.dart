@@ -1,0 +1,144 @@
+import 'package:biovue/features/User/presentation/goals/presentation/habit/widgets/chart_axis_label_helper.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+class SleepProgressChartCard extends StatelessWidget {
+  const SleepProgressChartCard({
+    super.key,
+    required this.points,
+    required this.labels,
+  });
+
+  final List<double> points;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedPoints = _normalizeSleepPoints(points);
+    final normalizedLabels =
+        normalizeChartLabels(labels, normalizedPoints.length);
+    final labelWidth = compactAxisLabelWidth(normalizedLabels.length);
+    final spots = normalizedPoints
+        .asMap()
+        .entries
+        .map((entry) => FlSpot(entry.key.toDouble(), entry.value))
+        .toList();
+    final maxX = normalizedPoints.length > 1
+        ? (normalizedPoints.length - 1).toDouble()
+        : 1.0;
+    final maxY = normalizedPoints.isEmpty
+        ? 9.0
+        : (normalizedPoints.reduce((a, b) => a > b ? a : b) + 1)
+            .clamp(5.0, 24.0);
+
+    return Container(
+      width: double.infinity,
+      height: 225,
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9FB),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFC7D9FA)),
+      ),
+      child: LineChart(
+        LineChartData(
+          minX: 0,
+          maxX: maxX,
+          minY: 0,
+          maxY: maxY,
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: true,
+            horizontalInterval: 1,
+            verticalInterval: 1,
+            getDrawingHorizontalLine: (_) => const FlLine(
+              color: Color(0xFFE5E7EB),
+              strokeWidth: 1,
+              dashArray: [4, 4],
+            ),
+            getDrawingVerticalLine: (_) => const FlLine(
+              color: Color(0xFFE5E7EB),
+              strokeWidth: 1,
+              dashArray: [4, 4],
+            ),
+          ),
+          borderData: FlBorderData(
+            show: true,
+            border: const Border(
+              left: BorderSide(color: Colors.transparent),
+              top: BorderSide(color: Colors.transparent),
+              right: BorderSide(color: Colors.transparent),
+              bottom: BorderSide(color: Color(0xFF6B7280), width: 1),
+            ),
+          ),
+          titlesData: FlTitlesData(
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            leftTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: 1,
+                reservedSize: 24,
+                getTitlesWidget: (value, meta) {
+                  final index = value.toInt();
+                  if (index < 0 || index >= normalizedLabels.length) {
+                    return const SizedBox.shrink();
+                  }
+                  return SideTitleWidget(
+                    axisSide: meta.axisSide,
+                    space: 4,
+                    child: SizedBox(
+                      width: labelWidth,
+                      child: Text(
+                        compactAxisLabel(
+                            index: index, labels: normalizedLabels),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF6B7280),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          lineTouchData: const LineTouchData(enabled: false),
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              barWidth: 2.4,
+              color: const Color(0xFF10B981),
+              dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x5534D399),
+                    Color(0x1534D399),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+List<double> _normalizeSleepPoints(List<double> values) {
+  if (values.isEmpty) return const [0];
+  return List<double>.from(values);
+}

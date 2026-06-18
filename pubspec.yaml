@@ -1,0 +1,55 @@
+name: biovue
+description: Base GetX boilerplate project
+publish_to: "none"
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  app_links: ^6.4.1
+  get: ^4.7.2
+  flutter_dotenv: ^5.1.0
+  flutter_screenutil: ^5.9.3
+  google_fonts: ^6.3.2
+  shared_preferences: ^2.5.3
+  url_launcher: ^6.3.2
+  intl: ^0.20.2
+  logger: ^2.6.2
+  iconsax: ^0.0.8
+  image_picker: ^1.2.0
+  sizer: ^2.0.15
+  svg_image: ^0.0.5
+  lucide_icons: ^0.257.0
+  hugeicons: ^1.1.5
+  lottie: ^3.3.2
+  fl_chart: ^0.66.2
+  flutter_easyloading: ^3.0.5
+  webview_flutter: ^4.13.1
+  webview_flutter_android: 4.10.13
+  webview_flutter_wkwebview: 3.23.8
+  permission_handler: ^12.0.1
+  flutter_svg: ^2.2.4
+  shimmer: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+  dotted_line: ^3.2.3
+  carousel_slider: ^5.1.2
+  cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.1
+  fitbitter: ^2.0.6
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
+    - assets/
+    - assets/images/
+    - assets/icons/
+
+# flutter pub run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/images/app_launcher.png"
+  android: "launcher_icon"
+  ios: true
+  remove_alpha_ios: true
