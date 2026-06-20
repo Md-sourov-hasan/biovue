@@ -19,26 +19,7 @@ class LandingPageController extends GetxController {
   final RxList<LandingPartner> partners = <LandingPartner>[].obs;
   final RxBool isLoadingPartners = false.obs;
   final RxString partnersError = ''.obs;
-  static const List<LandingPartner> _dummyPartners = <LandingPartner>[
-    LandingPartner(
-      id: -1,
-      name: 'Nike',
-      company: 'Nike',
-      imageUrl: '',
-    ),
-    LandingPartner(
-      id: -2,
-      name: 'Puma',
-      company: 'Puma',
-      imageUrl: '',
-    ),
-    LandingPartner(
-      id: -3,
-      name: 'Reebok',
-      company: 'Reebok',
-      imageUrl: '',
-    ),
-  ];
+
   Timer? _featureAutoScrollTimer;
   Timer? _partnerAutoScrollTimer;
   int _featureCount = 0;
@@ -87,10 +68,7 @@ class LandingPageController extends GetxController {
           .whereType<Map<String, dynamic>>()
           .map(LandingPartner.fromJson)
           .toList(growable: false);
-      partners.assignAll(<LandingPartner>[
-        ...apiPartners,
-        ..._dummyPartners,
-      ]);
+      partners.assignAll(apiPartners);
       debugPrint('Partners loaded successfully: ${partners.length}');
     } catch (error, stackTrace) {
       partners.clear();
