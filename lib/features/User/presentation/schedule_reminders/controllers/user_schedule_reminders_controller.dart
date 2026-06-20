@@ -46,7 +46,15 @@ class UserScheduleRemindersController extends GetxController {
         debugPrint('UserScheduleRemindersController: Reminders empty. Triggering fallback reminders.');
         _applyFallbackReminders();
       } else {
-        reminders.assignAll(fetchedReminders);
+        // Sort descending by date to show the latest first
+        fetchedReminders.sort((a, b) => b.startAt.compareTo(a.startAt));
+        final latest5 = fetchedReminders.take(5).toList();
+        reminders.assignAll(latest5);
+
+        debugPrint('UserScheduleRemindersController: Successfully loaded reminders (capped to latest 5):');
+        for (var reminder in reminders) {
+          debugPrint('  - Reminder ID: ${reminder.id}, Category: ${reminder.category}, Message: ${reminder.message}, StartAt: ${reminder.startAt}');
+        }
       }
 
     } catch (e) {

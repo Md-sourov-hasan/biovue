@@ -351,7 +351,7 @@ class UserScheduleRemindersScreen extends StatelessWidget {
                   style: appRegularStyle(
                     fontSize: 13,
                     color: const Color(0xFF2C3E50),
-                    lineHeight: 1.4,
+                    lineHeight: 18,
                   ),
                 ),
               ],

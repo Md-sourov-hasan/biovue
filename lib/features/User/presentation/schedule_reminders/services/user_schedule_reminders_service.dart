@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:biovue/core/apiendpoind/api_endpoints.dart';
 import 'package:biovue/core/services/network_caller.dart';
@@ -33,8 +34,9 @@ class UserScheduleRemindersService {
       token: authHeader,
     );
 
-    debugPrint('UserScheduleRemindersService Check-ins response: status code = ${response.statusCode}, isSuccess = ${response.isSuccess}');
-    debugPrint('UserScheduleRemindersService Check-ins responseData (Raw): ${response.responseData}');
+    debugPrint('[API Response] GET ${ApiEndpoints.mySchedules}');
+    debugPrint('Status Code: ${response.statusCode}');
+    debugPrint('Response Body: ${jsonEncode(response.responseData)}');
     if (!response.isSuccess) {
       throw Exception(
         response.errorMessage.isNotEmpty
@@ -75,7 +77,9 @@ class UserScheduleRemindersService {
       token: authHeader,
     );
 
-    debugPrint('UserScheduleRemindersService Reminders response: status code = ${response.statusCode}, isSuccess = ${response.isSuccess}');
+    debugPrint('[API Response] GET ${ApiEndpoints.myReminders}');
+    debugPrint('Status Code: ${response.statusCode}');
+    debugPrint('Response Body: ${jsonEncode(response.responseData)}');
     if (!response.isSuccess) {
       throw Exception(
         response.errorMessage.isNotEmpty
