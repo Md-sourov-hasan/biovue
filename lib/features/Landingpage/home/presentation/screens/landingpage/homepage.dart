@@ -939,23 +939,42 @@ class _PartnersSection extends StatelessWidget {
             height: _rh(19, min: 150, max: 180),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final double cardWidth = constraints.maxWidth >= 700
-                    ? 240
-                    : (constraints.maxWidth * 0.62).clamp(180, 230).toDouble();
+                final bool isTablet = constraints.maxWidth >= 700;
+                final double viewportFraction = isTablet ? 0.35 : 0.68;
+                controller.configurePartnersPageController(viewportFraction);
+                controller.configurePartnerAutoScroll(
+                  totalPartners: controller.partners.length,
+                );
 
-                return ListView.separated(
-                  scrollDirection: Axis.horizontal,
+                final double cardGap = _rw(1.5, min: 8, max: 14);
+                final double cardWidth =
+                    (constraints.maxWidth * viewportFraction) - (cardGap * 2);
+
+                return PageView.builder(
+                  controller: controller.partnersPageController,
                   physics: const BouncingScrollPhysics(),
                   itemCount: controller.partners.length,
-                  separatorBuilder: (_, __) =>
-                      SizedBox(width: _rw(2.4, min: 12, max: 22)),
-                  itemBuilder: (context, index) => _PartnerCard(
-                    partner: controller.partners[index],
-                    width: cardWidth,
-                  ),
+                  onPageChanged: (int index) =>
+                      controller.onPartnerPageChanged(value: index),
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: cardGap,
+                      ),
+                      child: _PartnerCard(
+                        partner: controller.partners[index],
+                        width: cardWidth,
+                      ),
+                    );
+                  },
                 );
               },
             ),
+          ),
+          SizedBox(height: _rh(1.6, min: 13, max: 18)),
+          _PagerDots(
+            length: controller.partners.length,
+            index: controller.partnerIndex.value,
           ),
         ],
       );
@@ -994,17 +1013,25 @@ class _PartnerCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Expanded(
-              child: AppCachedNetworkImage(
-                imageUrl: partner.imageUrl,
-                width: width * 0.55,
-                fit: BoxFit.contain,
-                placeholder: (_, __) => const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                errorWidget: (_, __, ___) => const Center(
-                  child: Icon(Icons.image_not_supported_outlined),
-                ),
-              ),
+              child: partner.imageUrl.isEmpty
+                  ? const Center(
+                      child: Icon(
+                        Icons.handshake_outlined,
+                        color: Color(0xFF0D9D9D),
+                        size: 48,
+                      ),
+                    )
+                  : AppCachedNetworkImage(
+                      imageUrl: partner.imageUrl,
+                      width: width * 0.55,
+                      fit: BoxFit.contain,
+                      placeholder: (_, __) => const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      errorWidget: (_, __, ___) => const Center(
+                        child: Icon(Icons.image_not_supported_outlined),
+                      ),
+                    ),
             ),
             const SizedBox(height: 10),
             Text(

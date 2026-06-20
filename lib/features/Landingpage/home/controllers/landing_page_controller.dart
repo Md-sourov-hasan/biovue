@@ -13,12 +13,37 @@ class LandingPageController extends GetxController {
 
   final NetworkCaller _networkCaller;
   final PageController featurePager = PageController(viewportFraction: 0.9);
+  PageController? partnersPageController;
   final RxInt featureIndex = 0.obs;
+  final RxInt partnerIndex = 0.obs;
   final RxList<LandingPartner> partners = <LandingPartner>[].obs;
   final RxBool isLoadingPartners = false.obs;
   final RxString partnersError = ''.obs;
+  static const List<LandingPartner> _dummyPartners = <LandingPartner>[
+    LandingPartner(
+      id: -1,
+      name: 'Nike',
+      company: 'Nike',
+      imageUrl: '',
+    ),
+    LandingPartner(
+      id: -2,
+      name: 'Puma',
+      company: 'Puma',
+      imageUrl: '',
+    ),
+    LandingPartner(
+      id: -3,
+      name: 'Reebok',
+      company: 'Reebok',
+      imageUrl: '',
+    ),
+  ];
   Timer? _featureAutoScrollTimer;
+  Timer? _partnerAutoScrollTimer;
   int _featureCount = 0;
+  int _partnerCount = 0;
+  double _partnerItemExtent = 0;
 
   @override
   void onInit() {
@@ -27,8 +52,14 @@ class LandingPageController extends GetxController {
   }
 
   Future<void> fetchPartners() async {
+    _partnerAutoScrollTimer?.cancel();
+    _partnerAutoScrollTimer = null;
     isLoadingPartners.value = true;
     partnersError.value = '';
+    partnerIndex.value = 0;
+    if (partnersPageController != null && partnersPageController!.hasClients) {
+      partnersPageController!.jumpToPage(0);
+    }
 
     try {
       final response = await _networkCaller.getRequest(ApiEndpoints.partners);
@@ -52,12 +83,14 @@ class LandingPageController extends GetxController {
       final List<dynamic> rawPartners =
           payload['data'] as List<dynamic>? ?? <dynamic>[];
 
-      partners.assignAll(
-        rawPartners
-            .whereType<Map<String, dynamic>>()
-            .map(LandingPartner.fromJson)
-            .where((partner) => partner.imageUrl.isNotEmpty),
-      );
+      final List<LandingPartner> apiPartners = rawPartners
+          .whereType<Map<String, dynamic>>()
+          .map(LandingPartner.fromJson)
+          .toList(growable: false);
+      partners.assignAll(<LandingPartner>[
+        ...apiPartners,
+        ..._dummyPartners,
+      ]);
       debugPrint('Partners loaded successfully: ${partners.length}');
     } catch (error, stackTrace) {
       partners.clear();
@@ -72,8 +105,70 @@ class LandingPageController extends GetxController {
   @override
   void onClose() {
     _featureAutoScrollTimer?.cancel();
+    _partnerAutoScrollTimer?.cancel();
     featurePager.dispose();
+    partnersPageController?.dispose();
     super.onClose();
+  }
+
+  void configurePartnersPageController(double viewportFraction) {
+    if (partnersPageController != null) {
+      if ((partnersPageController!.viewportFraction - viewportFraction).abs() <
+          0.01) {
+        return;
+      }
+      partnersPageController!.dispose();
+    }
+    partnersPageController = PageController(
+      viewportFraction: viewportFraction,
+      initialPage: partnerIndex.value,
+    );
+  }
+
+  void onPartnerPageChanged({
+    required int value,
+  }) {
+    partnerIndex.value = value;
+    _startPartnerAutoScroll();
+  }
+
+  void configurePartnerAutoScroll({
+    required int totalPartners,
+  }) {
+    if (_partnerCount == totalPartners && _partnerAutoScrollTimer != null) {
+      return;
+    }
+
+    _partnerCount = totalPartners;
+    _startPartnerAutoScroll();
+  }
+
+  void _startPartnerAutoScroll() {
+    _partnerAutoScrollTimer?.cancel();
+
+    if (_partnerCount < 2) {
+      return;
+    }
+
+    _partnerAutoScrollTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _advancePartnerPage(),
+    );
+  }
+
+  void _advancePartnerPage() {
+    if (partnersPageController == null ||
+        !partnersPageController!.hasClients ||
+        _partnerCount < 2) {
+      return;
+    }
+
+    final int nextPage = (partnerIndex.value + 1) % _partnerCount;
+    partnersPageController!.animateToPage(
+      nextPage,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeInOut,
+    );
   }
 
   void onFeaturePageChanged({
