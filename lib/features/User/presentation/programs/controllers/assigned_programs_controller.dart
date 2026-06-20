@@ -23,57 +23,12 @@ class AssignedProgramsController extends GetxController {
     try {
       final List<AssignedProgramModel> fetched =
           await _service.fetchAssignedPrograms();
-      if (fetched.isEmpty) {
-        debugPrint('AssignedProgramsController: Fetched program list is empty. Triggering fallback mock data.');
-        // Fallback mock data matching user screenshot
-        programs.assignAll([
-          AssignedProgramModel(
-            id: 1,
-            name: 'Strength Training',
-            goal: 'Strength',
-            intensity: 'Moderate',
-            duration: 56, // 8 weeks
-            trainerName: 'Trainer User',
-            assignedOn: DateTime(2026, 6, 20),
-          ),
-          AssignedProgramModel(
-            id: 2,
-            name: 'Fat Loss',
-            goal: 'Fat Loss',
-            intensity: 'Moderate',
-            duration: 28, // 4 weeks
-            trainerName: 'Trainer User',
-            assignedOn: DateTime(2026, 6, 20),
-          ),
-        ]);
-      } else {
-        debugPrint('AssignedProgramsController: Successfully loaded ${fetched.length} live assigned programs.');
-        programs.assignAll(fetched);
-      }
+      programs.assignAll(fetched);
+      debugPrint('AssignedProgramsController: Successfully loaded ${fetched.length} live assigned programs.');
     } catch (e) {
-      debugPrint('AssignedProgramsController Error: $e. Reverting to fallback mock data.');
+      debugPrint('AssignedProgramsController Error: $e.');
       errorMessage.value = e.toString().replaceFirst('Exception: ', '').trim();
-      // Fallback mock data matching user screenshot
-      programs.assignAll([
-        AssignedProgramModel(
-          id: 1,
-          name: 'Strength Training',
-          goal: 'Strength',
-          intensity: 'Moderate',
-          duration: 56,
-          trainerName: 'Trainer User',
-          assignedOn: DateTime(2026, 6, 20),
-        ),
-        AssignedProgramModel(
-          id: 2,
-          name: 'Fat Loss',
-          goal: 'Fat Loss',
-          intensity: 'Moderate',
-          duration: 28,
-          trainerName: 'Trainer User',
-          assignedOn: DateTime(2026, 6, 20),
-        ),
-      ]);
+      programs.clear();
     } finally {
       isLoading.value = false;
       debugPrint('AssignedProgramsController: Finished fetch operation. Programs count = ${programs.length}');
