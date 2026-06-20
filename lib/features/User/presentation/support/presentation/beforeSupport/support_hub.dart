@@ -20,6 +20,7 @@ import 'package:biovue/features/Trainer/presentation/screens/message/presentatio
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class UserSupportHubScreen extends StatelessWidget {
   const UserSupportHubScreen({super.key});
@@ -43,6 +44,7 @@ class UserSupportHubController extends GetxController {
   bool _isLoading = true;
   String? _errorMessage;
   List<SupportProfessional> _recommendations = const <SupportProfessional>[];
+  String _selectedTab = 'Local'; // Local, Remote, Both
   String? _trendTitle;
   String? _trendDescription;
   bool _isConnectionsLoading = true;
@@ -54,6 +56,13 @@ class UserSupportHubController extends GetxController {
       .map((item) => item.id.trim())
       .where((id) => id.isNotEmpty)
       .toSet();
+
+  void setTab(String tab) {
+    if (_selectedTab != tab) {
+      _selectedTab = tab;
+      update();
+    }
+  }
 
   @override
   void onInit() {
@@ -493,7 +502,7 @@ class UserSupportHubController extends GetxController {
 
   Widget buildView(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F9),
+      backgroundColor: AppColors.supportScaffoldBg,
       appBar: const GlobalAppBar(
         showMenuIcon: true,
         showUserActions: true,
@@ -535,13 +544,38 @@ class UserSupportHubController extends GetxController {
                 ],
 
                 const SizedBox(height: 18),
-                _SectionTitle(
-                  title: 'Recommended for you',
-                  subtitle:
-                      'Based on your health data and projections, these professionals can help you most right now.',
-                  icon: Icons.star,
+                _buildOverlappingAvatars(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Icon(
+                      LucideIcons.sparkles,
+                      color: AppColors.supportExploreHeader,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'OTHER PROFESSIONALS YOU MAY EXPLORE',
+                      style: appBoldStyle(
+                        fontSize: 12,
+                        lineHeight: 16,
+                        color: AppColors.supportExploreHeader,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
+                Text(
+                  'Based on your health data and projections, these professionals can help you most right now.',
+                  style: appRegularStyle(
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: AppColors.supportExploreSubtext,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildTabs(),
+                const SizedBox(height: 16),
                 ..._buildRecommendationList(),
                 const SizedBox(height: 16),
                 Text(
@@ -659,6 +693,102 @@ class UserSupportHubController extends GetxController {
     );
   }
 
+  Widget _buildOverlappingAvatars() {
+    return SizedBox(
+      height: 32,
+      child: Stack(
+        children: [
+          _buildAvatarPositioned('assets/images/banner3.jpg', 32, isPlaceholder: false),
+          _buildAvatarPositioned('assets/images/Profile.jpg', 16, isPlaceholder: false),
+          _buildAvatarPositioned('', 0, isPlaceholder: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvatarPositioned(String asset, double left, {required bool isPlaceholder}) {
+    return Positioned(
+      left: left,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          color: isPlaceholder ? Colors.white : null,
+          image: isPlaceholder
+              ? null
+              : DecorationImage(
+                  image: AssetImage(asset),
+                  fit: BoxFit.cover,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.grey,
+                    BlendMode.saturation,
+                  ),
+                ),
+        ),
+        child: isPlaceholder
+            ? const Icon(
+                Icons.person_outline,
+                color: AppColors.supportAvatarIcon,
+                size: 20,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildTabs() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.supportTabBackground, // Light grayish-blue background
+        borderRadius: BorderRadius.circular(12),
+      ),
+      padding: const EdgeInsets.all(4),
+      child: Row(
+        children: [
+          _buildTabItem('Local'),
+          _buildTabItem('Remote'),
+          _buildTabItem('Both'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabItem(String title) {
+    final bool isSelected = _selectedTab == title;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setTab(title),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : [],
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            title,
+            style: appSemiBoldStyle(
+              fontSize: 14,
+              lineHeight: 18,
+              color: isSelected ? AppColors.supportTabSelected : AppColors.uiMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   List<Widget> _buildRecommendationList() {
     if (_isLoading) {
       return List<Widget>.generate(
@@ -678,7 +808,7 @@ class UserSupportHubController extends GetxController {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFBED2FF)),
+            border: Border.all(color: AppColors.supportCardBorder),
           ),
           child: Column(
             children: [
@@ -699,7 +829,7 @@ class UserSupportHubController extends GetxController {
                 child: CustomAppButton(
                   text: 'Retry',
                   onPressed: _fetchRecommendations,
-                  fillColor: const Color(0xFF18A8AA),
+                  fillColor: AppColors.supportPrimaryTeal,
                   textColor: Colors.white,
                   suffixIcon: null,
                   fontSize: 14,
@@ -715,18 +845,36 @@ class UserSupportHubController extends GetxController {
 
     if (_recommendations.isEmpty) {
       return <Widget>[
-        Align(
-          alignment: Alignment.center,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              'No recommendations available yet.',
-              style: appRegularStyle(
-                fontSize: 13,
-                lineHeight: 18,
-                color: AppColors.uiMuted,
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.supportEmptyBg, // Light blue background
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              const Icon(Icons.group_off_outlined, color: AppColors.supportEmptyIcon, size: 32),
+              const SizedBox(height: 8),
+              Text(
+                'No $_selectedTab Professionals Found',
+                style: appSemiBoldStyle(
+                  fontSize: 15,
+                  lineHeight: 20,
+                  color: AppColors.uiTitle,
+                ),
               ),
-            ),
+              const SizedBox(height: 4),
+              Text(
+                'Try selecting another option or check back later.',
+                textAlign: TextAlign.center,
+                style: appRegularStyle(
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: AppColors.uiMuted,
+                ),
+              ),
+            ],
           ),
         ),
       ];
@@ -852,61 +1000,6 @@ class UserSupportHubController extends GetxController {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              height: 20,
-              width: 20,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE6DEFF),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Icon(
-                icon,
-                color: const Color(0xFF6D39EA),
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              title,
-              style: appSemiBoldStyle(
-                fontSize: 16,
-                lineHeight: 20,
-                color: AppColors.uiTitle,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 7),
-        Text(
-          subtitle,
-          style: appRegularStyle(
-            fontSize: 12,
-            lineHeight: 18,
-            color: AppColors.uiMuted,
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 class _TrendCard extends StatelessWidget {
   const _TrendCard({
@@ -923,9 +1016,9 @@ class _TrendCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF3F5),
+        color: AppColors.supportTrendBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFC4E6F1)),
+        border: Border.all(color: AppColors.supportTrendBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -945,7 +1038,7 @@ class _TrendCard extends StatelessWidget {
               style: appRegularStyle(
                 fontSize: 12,
                 lineHeight: 18,
-                color: const Color(0xFF3C4A5F),
+                color: AppColors.supportTrendText,
               ),
             ),
           ],
@@ -969,17 +1062,17 @@ class _RecommendedCoachCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeBackground = coach.isConnected
-        ? const Color(0xFFD6E3E7)
+        ? AppColors.supportBadgeConnectedBg
         : coach.priorityIsHigh
-            ? const Color(0xFFFFE2E2)
-            : const Color(0xFFFFE8CE);
+            ? AppColors.supportBadgeHighBg
+            : AppColors.supportBadgeNormalBg;
     final badgeTextColor = coach.isConnected
-        ? const Color(0xFF5B6B73)
+        ? AppColors.supportBadgeConnectedText
         : coach.priorityIsHigh
-            ? const Color(0xFFE53935)
-            : const Color(0xFFCE7A06);
+            ? AppColors.supportBadgeHighText
+            : AppColors.supportBadgeNormalText;
     final buttonColor =
-        coach.isConnected ? const Color(0xFF62737A) : const Color(0xFF18A8AA);
+        coach.isConnected ? AppColors.supportButtonConnected : AppColors.supportPrimaryTeal;
     final String buttonText =
         coach.isConnected ? 'View Profile (Connected)' : 'View Profile';
 
@@ -988,7 +1081,7 @@ class _RecommendedCoachCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBED2FF)),
+        border: Border.all(color: AppColors.supportCardBorder),
       ),
       child: Column(
         children: [
@@ -1012,7 +1105,7 @@ class _RecommendedCoachCard extends StatelessWidget {
                         height: 22,
                         width: 22,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0EB2C8),
+                          color: AppColors.supportVerifiedBadgeBg,
                           borderRadius: BorderRadius.circular(11),
                           border: Border.all(color: Colors.white, width: 2),
                         ),
@@ -1079,7 +1172,7 @@ class _RecommendedCoachCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDDF4FA),
+                          color: AppColors.supportVerifiedBoxBg,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
@@ -1088,7 +1181,7 @@ class _RecommendedCoachCard extends StatelessWidget {
                             const Icon(
                               Icons.verified,
                               size: 14,
-                              color: Color(0xFF03A9C9),
+                              color: AppColors.supportVerifiedBoxIcon,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -1096,7 +1189,7 @@ class _RecommendedCoachCard extends StatelessWidget {
                               style: appSemiBoldStyle(
                                 fontSize: 11,
                                 lineHeight: 12,
-                                color: const Color(0xFF0199B8),
+                                color: AppColors.supportVerifiedBoxText,
                               ),
                             ),
                           ],
@@ -1149,7 +1242,7 @@ class _RecommendedCoachCardShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBED2FF)),
+        border: Border.all(color: AppColors.supportCardBorder),
       ),
       child: AppShimmer(
         child: Column(
@@ -1287,7 +1380,7 @@ class _ConnectedProfessionalCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBED2FF)),
+        border: Border.all(color: AppColors.supportCardBorder),
       ),
       child: Column(
         children: [
@@ -1298,8 +1391,8 @@ class _ConnectedProfessionalCard extends StatelessWidget {
                 height: 52,
                 imageUrl: hasImage ? data.imageUrl : null,
                 borderRadius: BorderRadius.circular(10),
-                backgroundColor: const Color(0xFFE5E9F0),
-                iconColor: const Color(0xFF8A95A9),
+                backgroundColor: AppColors.supportFrameBg,
+                iconColor: AppColors.supportFrameIcon,
                 icon: Icons.person_rounded,
               ),
               const SizedBox(width: 12),
@@ -1331,7 +1424,7 @@ class _ConnectedProfessionalCard extends StatelessWidget {
                           height: 8,
                           width: 8,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF22C55E),
+                            color: AppColors.supportOnlineDot,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -1341,7 +1434,7 @@ class _ConnectedProfessionalCard extends StatelessWidget {
                           style: appMediumStyle(
                             fontSize: 12,
                             lineHeight: 14,
-                            color: const Color(0xFF16A34A),
+                            color: AppColors.supportActiveStatusText,
                           ),
                         ),
                       ],
@@ -1357,7 +1450,7 @@ class _ConnectedProfessionalCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onMessageTap,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF18A8AA),
+                backgroundColor: AppColors.supportPrimaryTeal,
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 42),
                 shape: RoundedRectangleBorder(
@@ -1392,7 +1485,7 @@ class _ConnectedProfessionalCardShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFBED2FF)),
+        border: Border.all(color: AppColors.supportCardBorder),
       ),
       child: AppShimmer(
         child: Row(

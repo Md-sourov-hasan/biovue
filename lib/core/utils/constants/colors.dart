@@ -150,5 +150,34 @@ class AppColors {
   static const Color uiCardShadow = Color(0x0F1F2A37);
   static const Color shimmerBase = uiSurface;
   static const Color shimmerHighlight = backgroundMint;
-  
+
+  // Support Hub UI Colors
+  static const Color supportExploreHeader = Color(0xFF1E60FF);
+  static const Color supportExploreSubtext = Color(0xFF64748B);
+  static const Color supportAvatarIcon = Color(0xFF94A3B8);
+  static const Color supportTabBackground = Color(0xFFF1F5F9);
+  static const Color supportTabSelected = Color(0xFF08B2C2);
+  static const Color supportScaffoldBg = Color(0xFFF4F6F9);
+  static const Color supportCardBorder = Color(0xFFBED2FF);
+  static const Color supportPrimaryTeal = Color(0xFF18A8AA);
+  static const Color supportEmptyBg = Color(0xFFE8F2FF);
+  static const Color supportEmptyIcon = Color(0xFF6B9CFF);
+  static const Color supportTrendBg = Color(0xFFEAF3F5);
+  static const Color supportTrendBorder = Color(0xFFC4E6F1);
+  static const Color supportTrendText = Color(0xFF3C4A5F);
+  static const Color supportBadgeConnectedBg = Color(0xFFD6E3E7);
+  static const Color supportBadgeHighBg = Color(0xFFFFE2E2);
+  static const Color supportBadgeNormalBg = Color(0xFFFFE8CE);
+  static const Color supportBadgeConnectedText = Color(0xFF5B6B73);
+  static const Color supportBadgeHighText = Color(0xFFE53935);
+  static const Color supportBadgeNormalText = Color(0xFFCE7A06);
+  static const Color supportButtonConnected = Color(0xFF62737A);
+  static const Color supportVerifiedBadgeBg = Color(0xFF0EB2C8);
+  static const Color supportVerifiedBoxBg = Color(0xFFDDF4FA);
+  static const Color supportVerifiedBoxIcon = Color(0xFF03A9C9);
+  static const Color supportVerifiedBoxText = Color(0xFF0199B8);
+  static const Color supportFrameBg = Color(0xFFE5E9F0);
+  static const Color supportFrameIcon = Color(0xFF8A95A9);
+  static const Color supportOnlineDot = Color(0xFF22C55E);
+  static const Color supportActiveStatusText = Color(0xFF16A34A);
 }
