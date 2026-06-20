@@ -1612,29 +1612,82 @@ class _ConnectedProfessionalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onMessageTap,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.supportPrimaryTeal,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 42),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: onMessageTap,
+                  child: Container(
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppColors.supportTabSelected,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Message Coach',
+                          style: appBoldStyle(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          LucideIcons.messageSquare,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                elevation: 0,
               ),
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: Text(
-                'Message Coach',
-                style: appMediumStyle(
-                  fontSize: 15,
-                  lineHeight: 18,
-                  color: Colors.white,
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    Get.snackbar(
+                      'Disconnect',
+                      'You are disconnecting from this professional.',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  },
+                  child: Container(
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(
+                        color: AppColors.supportTabSelected.withOpacity(0.3),
+                        width: 1,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Disconnect',
+                          style: appBoldStyle(
+                            fontSize: 14,
+                            color: AppColors.supportTabSelected,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.check,
+                          color: AppColors.supportTabSelected,
+                          size: 16,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
