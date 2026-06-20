@@ -89,6 +89,11 @@ class UserMenuBar extends StatelessWidget {
         feature: UserPlanFeature.habits,
       ),
       const _UserMenuItem(
+        label: 'Schedule & Reminders',
+        icon: Icons.calendar_month_outlined,
+        feature: UserPlanFeature.scheduleReminders,
+      ),
+      const _UserMenuItem(
         label: 'Support',
         icon: Icons.handshake_outlined,
         feature: UserPlanFeature.support,
@@ -122,7 +127,7 @@ class UserMenuBar extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 5),
                 child: AppDrawerHeaderCard(
                   title: memberLabel,
                   subtitle: 'Plan access snapshot',
@@ -148,7 +153,7 @@ class UserMenuBar extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.9),
@@ -161,7 +166,7 @@ class UserMenuBar extends StatelessWidget {
                       () {
                         final int selected = controller.selectedIndex.value;
                         return ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                           itemCount: items.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 4),
@@ -194,7 +199,7 @@ class UserMenuBar extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.95),

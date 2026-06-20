@@ -23,7 +23,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(14),
@@ -36,8 +36,8 @@ class AppDrawerHeaderCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: const Color(0xFFEAF5F4),
                   borderRadius: BorderRadius.circular(10),
@@ -46,7 +46,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(4),
                   child: Image.asset(
                     logoAssetPath,
                     fit: BoxFit.contain,
@@ -95,7 +95,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
             ],
           ),
           if (statusChild != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             statusChild!,
           ],
         ],
@@ -143,7 +143,7 @@ class AppDrawerStatusCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -299,8 +299,8 @@ class _AppDrawerStatusSegment extends StatelessWidget {
     return Container(
       // height: 48,
       padding: EdgeInsets.symmetric(
-        horizontal: isPrimary ? 12 : 6,
-        vertical: 8,
+        horizontal: isPrimary ? 11 : 5,
+        vertical: 6,
       ),
       decoration: BoxDecoration(
         gradient: isPrimary
@@ -350,9 +350,9 @@ class _AppDrawerStatusSegment extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: getTextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    lineHeight: 17,
+                    lineHeight: 16,
                     color: valueColor,
                   ),
                 ),
@@ -441,7 +441,7 @@ class AppDrawerNavTile extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color:
                 isActive ? activeColor.withValues(alpha: 0.14) : Colors.white,
@@ -457,8 +457,8 @@ class AppDrawerNavTile extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: isActive
                         ? activeColor.withValues(alpha: 0.16)
@@ -467,7 +467,7 @@ class AppDrawerNavTile extends StatelessWidget {
                   ),
                   child: Icon(
                     icon,
-                    size: 17,
+                    size: 16,
                     color: isActive ? activeColor : AppColors.uiActionIcon,
                   ),
                 ),
@@ -525,15 +525,15 @@ class AppDrawerUtilityTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           child: Row(
             children: [
-              Icon(icon, size: 18, color: iconColor),
+              Icon(icon, size: 17, color: iconColor),
               const SizedBox(width: 10),
               Text(
                 label,
                 style: getTextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                   lineHeight: 20,
                   color: textColor,

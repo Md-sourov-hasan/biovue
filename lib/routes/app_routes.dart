@@ -1,4 +1,5 @@
 import 'package:biovue/features/User/presentation/goals/presentation/dashboard/habits_dashboard.dart';
+import 'package:biovue/features/User/presentation/schedule_reminders/screens/user_schedule_reminders_screen.dart';
 import 'package:biovue/features/User/presentation/massges/presentation/user_conversationlist.dart';
 import 'package:biovue/features/User/presentation/massges/presentation/user_massage.dart';
 import 'package:biovue/features/authentication/presentation/screens/brand_setup.dart';
@@ -123,6 +124,7 @@ class AppRoute {
   static String projectionInsights = "/projectionInsights";
   static String currentInsights = "/currentInsights";
   static String habitsdashboard = "/habitsdashboard";
+  static String scheduleReminders = "/scheduleReminders";
   static String usersupportHub = "/usersupportHub";
   static String usersupportProfile = "/usersupportProfile";
   static String usersupportConnectionSecured = "/usersupportConnectionSecured";
@@ -212,6 +214,7 @@ class AppRoute {
   static String getProjectionInsights() => projectionInsights;
   static String getCurrentInsights() => currentInsights;
   static String getHabitsdashboard() => habitsdashboard;
+  static String getScheduleReminders() => scheduleReminders;
   static String getuserSupportHub() => usersupportHub;
   static String getuserSupportProfile() => usersupportProfile;
   static String getuserSupportConnectionSecured() =>
@@ -406,6 +409,7 @@ class AppRoute {
     ),
     GetPage(name: currentInsights, page: () => const CurrentInsightsScreen()),
     GetPage(name: habitsdashboard, page: () => const HabitsDashboardScreen()),
+    GetPage(name: scheduleReminders, page: () => const UserScheduleRemindersScreen()),
     GetPage(name: usersupportHub, page: () => const UserSupportHubScreen()),
     GetPage(
       name: usersupportProfile,

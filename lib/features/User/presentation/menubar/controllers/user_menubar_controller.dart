@@ -32,10 +32,12 @@ class UserMenuBarController extends GetxController {
       case 5:
         return AppRoute.getHabitsdashboard();
       case 6:
-        return AppRoute.getuserSupportHub();
+        return AppRoute.getScheduleReminders();
       case 7:
-        return AppRoute.getuserconversationlist();
+        return AppRoute.getuserSupportHub();
       case 8:
+        return AppRoute.getuserconversationlist();
+      case 9:
         return AppRoute.getusersettings();
       default:
         return null;

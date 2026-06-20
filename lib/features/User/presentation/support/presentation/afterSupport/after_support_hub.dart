@@ -23,7 +23,7 @@ class UserAfterSupportHubScreen extends StatelessWidget {
         showUserActions: true,
         hasNotification: false,
       ),
-      drawer: const UserMenuBar(selectedIndex: 6),
+      drawer: const UserMenuBar(selectedIndex: 7),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),

@@ -16,6 +16,7 @@ enum UserPlanFeature {
   assignedPrograms,
   insights,
   habits,
+  scheduleReminders,
   support,
   message,
   settings,
@@ -36,6 +37,8 @@ extension UserPlanFeatureLabel on UserPlanFeature {
         return 'Insights';
       case UserPlanFeature.habits:
         return 'Habits';
+      case UserPlanFeature.scheduleReminders:
+        return 'Schedule & Reminders';
       case UserPlanFeature.support:
         return 'Support';
       case UserPlanFeature.message:
