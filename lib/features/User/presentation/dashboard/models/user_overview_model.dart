@@ -254,6 +254,10 @@ class OverviewNutrition {
     required this.lastMeal,
     required this.avgCalories,
     required this.note,
+    required this.totalCalories,
+    required this.totalProtein,
+    required this.totalCarbs,
+    required this.totalFat,
   });
 
   final String lastMealBalance;
@@ -262,18 +266,24 @@ class OverviewNutrition {
   final String lastMeal;
   final String avgCalories;
   final String note;
+  final int totalCalories;
+  final double totalProtein;
+  final double totalCarbs;
+  final double totalFat;
 
   factory OverviewNutrition.fromJson(Map<String, dynamic> json) =>
       OverviewNutrition(
-        lastMealBalance: (json['quality'] ?? json['last_meal_balance'])?.toString() ?? 
-            (json['total_calories'] != null ? '${json['total_calories']} kcal' : ''),
-        proteinServings: _toInt(json['protein_servings'] ?? json['total_protein']),
-        status: json['status']?.toString() ?? 
-            (json['total_protein'] != null ? 'Protein: ${json['total_protein']}g' : ''),
+        lastMealBalance:
+            (json['quality'] ?? json['last_meal_balance'])?.toString() ?? '',
+        proteinServings: _toInt(json['protein_servings']),
+        status: json['status']?.toString() ?? '',
         lastMeal: json['last_meal']?.toString() ?? '',
-        avgCalories: (json['avg_calories'] ?? (json['total_carbs'] != null ? 'Carbs: ${json['total_carbs']}g' : null))?.toString() ?? '',
-        note: (json['note'] ?? json['status'])?.toString() ?? 
-            (json['total_fat'] != null ? 'Fat: ${json['total_fat']}g' : ''),
+        avgCalories: json['avg_calories']?.toString() ?? '',
+        note: (json['note'] ?? json['status'])?.toString() ?? '',
+        totalCalories: _toInt(json['total_calories'] ?? json['calories']),
+        totalProtein: _toDouble(json['total_protein'] ?? json['protein']),
+        totalCarbs: _toDouble(json['total_carbs'] ?? json['carbs']),
+        totalFat: _toDouble(json['total_fat'] ?? json['fat']),
       );
 }
 

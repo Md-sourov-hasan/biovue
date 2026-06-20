@@ -171,8 +171,7 @@ class UserDashboard extends StatelessWidget {
                             .healthOverview.weight.current,
                         status: controller.overviewData.value!.data
                             .healthOverview.weight.status,
-                        plan: controller.overviewData.value!.data.healthOverview
-                            .weight.coachTarget,
+                        plan: 'Target: ${controller.overviewData.value!.data.healthOverview.weight.coachTarget}',
                         note: '',
                         valueColor: const Color(0xFF22B455),
                       ),
@@ -182,42 +181,27 @@ class UserDashboard extends StatelessWidget {
                         title: 'BMI',
                         value: controller
                             .overviewData.value!.data.healthOverview.bmi.current
-                            .toString(),
+                            .toStringAsFixed(2),
                         status: controller
                             .overviewData.value!.data.healthOverview.bmi.status,
-                        plan: controller.overviewData.value!.data.healthOverview
-                            .bmi.idealRange,
+                        plan: 'Ideal Range: ${controller.overviewData.value!.data.healthOverview.bmi.idealRange}',
                         note: '',
                         valueColor: const Color(0xFFC8A93C),
                       ),
                     ),
                     HealthOverviewCard(
                       item: DashboardHealthItem(
-                        title: 'Nutrition Quality',
-                        value: controller.overviewData.value!.data
-                            .healthOverview.nutrition.lastMealBalance,
+                        title: 'Nutrition',
+                        value: '${controller.overviewData.value!.data.healthOverview.nutrition.totalCalories} kcal',
                         status: controller.overviewData.value!.data
                                 .healthOverview.nutrition.status
                                 .trim()
                                 .isNotEmpty
                             ? controller.overviewData.value!.data.healthOverview
                                 .nutrition.status
-                            : 'Protein servings: ${controller.overviewData.value!.data.healthOverview.nutrition.proteinServings}',
-                        plan: controller.overviewData.value!.data.healthOverview
-                                .nutrition.avgCalories
-                                .trim()
-                                .isNotEmpty
-                            ? controller.overviewData.value!.data.healthOverview
-                                .nutrition.avgCalories
-                            : controller.overviewData.value!.data.healthOverview
-                                .nutrition.note,
-                        note: controller.overviewData.value!.data.healthOverview
-                                .nutrition.lastMeal
-                                .trim()
-                                .isNotEmpty
-                            ? controller.overviewData.value!.data.healthOverview
-                                .nutrition.lastMeal
-                            : '',
+                            : 'N/A',
+                        plan: 'Protein: ${controller.overviewData.value!.data.healthOverview.nutrition.totalProtein.toStringAsFixed(2)}g • Carbs: ${controller.overviewData.value!.data.healthOverview.nutrition.totalCarbs.toStringAsFixed(2)}g • Fat: ${controller.overviewData.value!.data.healthOverview.nutrition.totalFat.toStringAsFixed(2)}g',
+                        note: '',
                         valueColor: const Color(0xFF22B455),
                       ),
                     ),
@@ -226,7 +210,7 @@ class UserDashboard extends StatelessWidget {
                         title: 'Daily Steps',
                         value: controller.overviewData.value!.data
                             .healthOverview.dailySteps.current,
-                        status: 'Daily average',
+                        status: 'Coach Plan',
                         plan: controller.overviewData.value!.data.healthOverview
                             .dailySteps.coachPlan,
                         note: '',
@@ -238,7 +222,7 @@ class UserDashboard extends StatelessWidget {
                         title: 'Sleep Hours',
                         value: controller.overviewData.value!.data
                             .healthOverview.sleepHours.current,
-                        status: 'Daily average',
+                        status: 'Coach Plan',
                         plan: controller.overviewData.value!.data.healthOverview
                             .sleepHours.coachPlan,
                         note: '',
@@ -248,10 +232,8 @@ class UserDashboard extends StatelessWidget {
                     HealthOverviewCard(
                       item: DashboardHealthItem(
                         title: 'Hydration',
-                        value: controller.overviewData.value!.data
-                            .healthOverview.hydration.currentGlasses
-                            .toString(),
-                        status: 'Glasses today',
+                        value: '${controller.overviewData.value!.data.healthOverview.hydration.currentGlasses} Ounces',
+                        status: 'Target',
                         plan: controller.overviewData.value!.data.healthOverview
                             .hydration.target,
                         note: '',
@@ -261,12 +243,10 @@ class UserDashboard extends StatelessWidget {
                     HealthOverviewCard(
                       item: DashboardHealthItem(
                         title: 'Stress & Mood',
-                        value: controller.overviewData.value!.data
-                            .healthOverview.stressAndMood.avgStressLevel
-                            .toString(),
-                        status: controller.overviewData.value!.data
-                            .healthOverview.stressAndMood.latestMood,
-                        plan: 'Average stress level',
+                        value: '${controller.overviewData.value!.data.healthOverview.stressAndMood.avgStressLevel} / 10',
+                        status: 'Latest Mood',
+                        plan: controller.overviewData.value!.data.healthOverview
+                            .stressAndMood.latestMood,
                         note: '',
                         valueColor: const Color(0xFFCB2D2D),
                       ),

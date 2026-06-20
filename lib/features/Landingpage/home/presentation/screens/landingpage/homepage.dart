@@ -1,4 +1,5 @@
 import 'package:biovue/core/common/faq/presentation/faq_screen.dart';
+import 'package:biovue/core/common/widgets/app_cached_network_image.dart';
 import 'package:biovue/core/common/widgets/custom_button.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/core/utils/constants/icon_path.dart';
@@ -419,6 +420,8 @@ class _HomepageMainContent extends StatelessWidget {
             ),
             SizedBox(height: blockGap),
             _ProfessionalCard(onGetStarted: controller.onGetStartedPressed),
+            SizedBox(height: blockGap),
+            _PartnersSection(controller: controller),
             SizedBox(height: blockGap),
             _SocialCard(
               links: socialLinks,
@@ -875,6 +878,150 @@ class _SocialLink {
   final String asset;
   final String label;
   final String url;
+}
+
+class _PartnersSection extends StatelessWidget {
+  const _PartnersSection({required this.controller});
+
+  final LandingPageController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (controller.isLoadingPartners.value) {
+        return const SizedBox(
+          height: 160,
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+
+      if (controller.partners.isEmpty) {
+        if (controller.partnersError.value.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return SizedBox(
+          height: 120,
+          child: Center(
+            child: TextButton.icon(
+              onPressed: controller.fetchPartners,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Try loading partners again'),
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Our Partners',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: const Color(0xFF0D9D9D),
+                  fontWeight: FontWeight.w900,
+                  fontSize: _rs(22, min: 30, max: 42),
+                ),
+          ),
+          SizedBox(height: _rh(1.2, min: 10, max: 16)),
+          Text(
+            'Collaborating with trusted leaders to provide premium wellness experiences.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: const Color(0xFF637477),
+                  height: 1.4,
+                  fontSize: _rs(11.4, min: 14, max: 18),
+                ),
+          ),
+          SizedBox(height: _rh(3.2, min: 28, max: 44)),
+          SizedBox(
+            height: _rh(19, min: 150, max: 180),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final double cardWidth = constraints.maxWidth >= 700
+                    ? 240
+                    : (constraints.maxWidth * 0.62).clamp(180, 230).toDouble();
+
+                return ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: controller.partners.length,
+                  separatorBuilder: (_, __) =>
+                      SizedBox(width: _rw(2.4, min: 12, max: 22)),
+                  itemBuilder: (context, index) => _PartnerCard(
+                    partner: controller.partners[index],
+                    width: cardWidth,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+class _PartnerCard extends StatelessWidget {
+  const _PartnerCard({required this.partner, required this.width});
+
+  final LandingPartner partner;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '${partner.company} partner logo',
+      image: true,
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.all(24),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFF79CDD1)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1414949C),
+              blurRadius: 8,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: AppCachedNetworkImage(
+                imageUrl: partner.imageUrl,
+                width: width * 0.55,
+                fit: BoxFit.contain,
+                placeholder: (_, __) => const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                errorWidget: (_, __, ___) => const Center(
+                  child: Icon(Icons.image_not_supported_outlined),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              partner.company,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF0D9D9D),
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _SocialCard extends StatelessWidget {

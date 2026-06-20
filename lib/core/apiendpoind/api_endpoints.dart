@@ -112,6 +112,7 @@ class ApiEndpoints {
 
   // banner
   static const String banner = "$baseUrl/ads";
+  static const String partners = "$baseUrl/partners";
   // About Us
   static const String privacyPolicy = "$baseUrl/privacy-policy";
   static const String faq = "$baseUrl/faqs";
