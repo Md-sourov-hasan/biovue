@@ -117,13 +117,17 @@ class _MassageDetailsScreenState extends State<MassageDetailsScreen> {
                   Row(
                     children: [
                       Obx(
-                        () => _UserAvatar(
-                          imageUrl: _messagingController.resolveUserImage(
-                            user.id,
-                            user: user,
-                          ),
-                          radius: 14.sp,
-                        ),
+                        () {
+                          // Always read from RxMap to ensure Obx registers a reactive dependency
+                          _messagingController.userProfileImages[user.id];
+                          return _UserAvatar(
+                            imageUrl: _messagingController.resolveUserImage(
+                              user.id,
+                              user: user,
+                            ),
+                            radius: 14.sp,
+                          );
+                        },
                       ),
                       SizedBox(width: 8.sp),
                       Column(
