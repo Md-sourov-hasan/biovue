@@ -238,12 +238,9 @@
 // }
 
 import 'package:biovue/core/common/widgets/app_cached_network_image.dart';
-import 'package:biovue/core/common/widgets/shimmer.dart';
-import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/core/utils/device/device_utility.dart';
 import 'package:biovue/features/User/controllers/dashboard/user_dashboard_controller.dart';
 import 'package:biovue/features/User/presentation/dashboard/models/premium_offer_banner_model.dart';
-import 'package:carousel_slider/carousel_options.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -276,7 +273,6 @@ class PremiumOfferCarousel extends StatelessWidget {
         child: AppCachedNetworkImage(
           imageUrl: imagePath,
           fit: BoxFit.cover,
-          placeholder: (_, __) => const _PremiumOfferShimmerCard(),
           errorWidget: (_, __, ___) =>
               Container(color: const Color(0xFF10131A)),
         ),
@@ -305,7 +301,7 @@ class PremiumOfferCarousel extends StatelessWidget {
       final currentPage = controller.premiumOfferCurrentPage.value;
       final isLoading = controller.isPremiumOfferLoading.value;
 
-      if (isLoading) return const _PremiumOfferShimmerCard();
+      if (isLoading) return const SizedBox.shrink();
       if (images.isEmpty) return const SizedBox.shrink();
 
       return SizedBox(
@@ -622,131 +618,6 @@ class _BuyOfferButtonState extends State<_BuyOfferButton>
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  _PremiumOfferShimmerCard  — loading skeleton
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _PremiumOfferShimmerCard extends StatelessWidget {
-  const _PremiumOfferShimmerCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 200,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppShimmer(child: Container(color: AppColors.shimmerBase)),
-
-            // Tag placeholder (top-left)
-            Positioned(
-              left: 16,
-              top: 16,
-              child: AppShimmer(
-                child: Container(
-                  width: 100,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: AppColors.shimmerBase,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                ),
-              ),
-            ),
-
-            // Bottom content placeholders
-            Positioned(
-              left: 16,
-              right: 110,
-              bottom: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Subtitle
-                  AppShimmer(
-                    child: Container(
-                      width: 72,
-                      height: 11,
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerBase,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  // Title line 1
-                  AppShimmer(
-                    child: Container(
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerBase,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  // Title line 2
-                  AppShimmer(
-                    widthFactor: 0.6,
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerBase,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Button placeholder (bottom-right)
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: AppShimmer(
-                child: Container(
-                  width: 90,
-                  height: 37,
-                  decoration: BoxDecoration(
-                    color: AppColors.shimmerBase,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ),
-
-            // Dot indicators placeholder (top-right)
-            Positioned(
-              right: 16,
-              top: 14,
-              child: Row(
-                children: List.generate(3, (i) {
-                  return AppShimmer(
-                    child: Container(
-                      margin: const EdgeInsets.only(left: 4),
-                      width: i == 0 ? 20 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerBase,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ],
         ),
       ),
     );
