@@ -99,9 +99,9 @@ class AssignedProgramsScreen extends StatelessWidget {
   Widget _buildProgramCard(BuildContext context, AssignedProgramModel program) {
     final String formattedDate =
         DateFormat('MMM dd, yyyy').format(program.assignedOn);
-    final String durationLabel = program.duration % 7 == 0
-        ? '${program.duration ~/ 7} WEEKS'
-        : '${program.duration} DAYS';
+    final String durationLabel = program.duration > 12
+        ? '${(program.duration / 7).round()} WEEKS'
+        : '${program.duration} WEEKS';
 
     return Container(
       width: double.infinity,

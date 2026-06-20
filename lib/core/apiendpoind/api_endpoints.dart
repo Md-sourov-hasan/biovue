@@ -132,6 +132,7 @@ class ApiEndpoints {
   static const String calendarSchedules = '$baseUrl/calendar-schedules';
   static const String myReminders = '$baseUrl/my-reminders';
   static const String programSets = '$baseUrl/program-sets';
+  static const String userPrograms = '$baseUrl/user-programs';
   static const String programSetspost = '$baseUrl/program-sets';
   static String programSetById(int id) => '$programSets/$id';
   static const String trainerProgramSets = '$baseUrl/program-sets';

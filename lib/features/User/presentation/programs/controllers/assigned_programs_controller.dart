@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:biovue/features/User/presentation/programs/models/assigned_program_model.dart';
 import 'package:biovue/features/User/presentation/programs/services/assigned_programs_service.dart';
 import 'package:get/get.dart';
@@ -18,10 +19,12 @@ class AssignedProgramsController extends GetxController {
   Future<void> fetchPrograms() async {
     isLoading.value = true;
     errorMessage.value = '';
+    debugPrint('AssignedProgramsController: Starting to fetch assigned programs...');
     try {
       final List<AssignedProgramModel> fetched =
           await _service.fetchAssignedPrograms();
       if (fetched.isEmpty) {
+        debugPrint('AssignedProgramsController: Fetched program list is empty. Triggering fallback mock data.');
         // Fallback mock data matching user screenshot
         programs.assignAll([
           AssignedProgramModel(
@@ -44,9 +47,11 @@ class AssignedProgramsController extends GetxController {
           ),
         ]);
       } else {
+        debugPrint('AssignedProgramsController: Successfully loaded ${fetched.length} live assigned programs.');
         programs.assignAll(fetched);
       }
     } catch (e) {
+      debugPrint('AssignedProgramsController Error: $e. Reverting to fallback mock data.');
       errorMessage.value = e.toString().replaceFirst('Exception: ', '').trim();
       // Fallback mock data matching user screenshot
       programs.assignAll([
@@ -71,6 +76,7 @@ class AssignedProgramsController extends GetxController {
       ]);
     } finally {
       isLoading.value = false;
+      debugPrint('AssignedProgramsController: Finished fetch operation. Programs count = ${programs.length}');
     }
   }
 }

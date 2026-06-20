@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:biovue/core/apiendpoind/api_endpoints.dart';
 import 'package:biovue/core/services/network_caller.dart';
 import 'package:biovue/core/services/storage_service.dart';
@@ -9,6 +10,7 @@ class AssignedProgramsService {
   Future<List<AssignedProgramModel>> fetchAssignedPrograms() async {
     final String? token = StorageService.token;
     if (token == null) {
+      debugPrint('AssignedProgramsService: No token found in storage.');
       return [];
     }
 
@@ -16,12 +18,15 @@ class AssignedProgramsService {
     final String authorizationToken =
         '${tokenType[0].toUpperCase()}${tokenType.substring(1)} $token';
 
+    debugPrint('AssignedProgramsService: Requesting user-programs from ${ApiEndpoints.userPrograms}');
     final response = await _networkCaller.getRequest(
-      ApiEndpoints.programSets,
+      ApiEndpoints.userPrograms,
       token: authorizationToken,
     );
 
+    debugPrint('AssignedProgramsService: Response status code = ${response.statusCode}, isSuccess = ${response.isSuccess}');
     if (!response.isSuccess) {
+      debugPrint('AssignedProgramsService Error: ${response.errorMessage}');
       throw Exception(
         response.errorMessage.isNotEmpty
             ? response.errorMessage
@@ -30,6 +35,7 @@ class AssignedProgramsService {
     }
 
     final dynamic responseData = response.responseData;
+    debugPrint('AssignedProgramsService: Response data = $responseData');
     List<dynamic> rawList = [];
 
     if (responseData is Map<String, dynamic>) {
