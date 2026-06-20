@@ -499,7 +499,7 @@ class UserSupportHubController extends GetxController {
         showUserActions: true,
         hasNotification: false,
       ),
-      drawer: const UserMenuBar(selectedIndex: 5),
+      drawer: const UserMenuBar(selectedIndex: 6),
       body: SafeArea(
         child: UserPlanFeatureGate(
           feature: UserPlanFeature.support,

@@ -74,6 +74,11 @@ class UserMenuBar extends StatelessWidget {
         feature: UserPlanFeature.projectionGallery,
       ),
       const _UserMenuItem(
+        label: 'Assigned Programs',
+        icon: Icons.assignment_outlined,
+        feature: UserPlanFeature.assignedPrograms,
+      ),
+      const _UserMenuItem(
         label: 'Insights',
         icon: Icons.insights_outlined,
         feature: UserPlanFeature.insights,

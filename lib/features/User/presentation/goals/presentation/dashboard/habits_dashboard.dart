@@ -26,7 +26,7 @@ class HabitsDashboardScreen extends StatelessWidget {
         showUserActions: true,
         hasNotification: false,
       ),
-      drawer: const UserMenuBar(selectedIndex: 4),
+      drawer: const UserMenuBar(selectedIndex: 5),
       body: SafeArea(
         child: UserPlanFeatureGate(
           feature: UserPlanFeature.habits,

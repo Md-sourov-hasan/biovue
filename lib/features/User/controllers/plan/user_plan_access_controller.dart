@@ -13,6 +13,7 @@ enum UserPlanFeature {
   dashboard,
   projection,
   projectionGallery,
+  assignedPrograms,
   insights,
   habits,
   support,
@@ -29,6 +30,8 @@ extension UserPlanFeatureLabel on UserPlanFeature {
         return 'Projection';
       case UserPlanFeature.projectionGallery:
         return 'Projection Gallery';
+      case UserPlanFeature.assignedPrograms:
+        return 'Assigned Programs';
       case UserPlanFeature.insights:
         return 'Insights';
       case UserPlanFeature.habits:

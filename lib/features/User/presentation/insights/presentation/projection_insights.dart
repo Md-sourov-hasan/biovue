@@ -33,7 +33,7 @@ class ProjectionInsightsScreen extends StatelessWidget {
         showUserActions: true,
         hasNotification: false,
       ),
-      drawer: const UserMenuBar(selectedIndex: 3),
+      drawer: const UserMenuBar(selectedIndex: 4),
       body: SafeArea(
         child: UserPlanFeatureGate(
           feature: UserPlanFeature.insights,

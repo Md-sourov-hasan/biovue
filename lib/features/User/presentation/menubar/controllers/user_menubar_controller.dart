@@ -26,14 +26,16 @@ class UserMenuBarController extends GetxController {
       case 2:
         return AppRoute.getProjectionGallery();
       case 3:
-        return AppRoute.getCurrentInsights();
+        return AppRoute.getAssignedPrograms();
       case 4:
-        return AppRoute.getHabitsdashboard();
+        return AppRoute.getCurrentInsights();
       case 5:
-        return AppRoute.getuserSupportHub();
+        return AppRoute.getHabitsdashboard();
       case 6:
-        return AppRoute.getuserconversationlist();
+        return AppRoute.getuserSupportHub();
       case 7:
+        return AppRoute.getuserconversationlist();
+      case 8:
         return AppRoute.getusersettings();
       default:
         return null;

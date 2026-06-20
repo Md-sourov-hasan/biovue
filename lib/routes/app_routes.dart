@@ -19,6 +19,7 @@ import 'package:biovue/features/User/presentation/insights/presentation/projecti
 import 'package:biovue/features/User/presentation/projection/presentation/after_projection.dart';
 import 'package:biovue/features/User/presentation/projection/presentation/before_projection.dart';
 import 'package:biovue/features/User/presentation/projection/presentation/projection_gallery_screen.dart';
+import 'package:biovue/features/User/presentation/programs/screens/assigned_programs_screen.dart';
 import 'package:biovue/features/User/presentation/settings/presentation/subscription_billing.dart';
 import 'package:biovue/features/User/presentation/settings/presentation/user_profile_information.dart';
 import 'package:biovue/features/User/presentation/settings/presentation/user_settings.dart';
@@ -118,6 +119,7 @@ class AppRoute {
   static String beforeProjection = "/beforeProjection";
   static String afterProjection = "/afterProjection";
   static String projectionGallery = "/projectionGallery";
+  static String assignedPrograms = "/assignedPrograms";
   static String projectionInsights = "/projectionInsights";
   static String currentInsights = "/currentInsights";
   static String habitsdashboard = "/habitsdashboard";
@@ -206,6 +208,7 @@ class AppRoute {
   static String getBeforeProjection() => beforeProjection;
   static String getAfterProjection() => afterProjection;
   static String getProjectionGallery() => projectionGallery;
+  static String getAssignedPrograms() => assignedPrograms;
   static String getProjectionInsights() => projectionInsights;
   static String getCurrentInsights() => currentInsights;
   static String getHabitsdashboard() => habitsdashboard;
@@ -392,6 +395,10 @@ class AppRoute {
     GetPage(
       name: projectionGallery,
       page: () => const ProjectionGalleryScreen(),
+    ),
+    GetPage(
+      name: assignedPrograms,
+      page: () => const AssignedProgramsScreen(),
     ),
     GetPage(
       name: projectionInsights,

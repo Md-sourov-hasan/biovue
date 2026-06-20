@@ -28,7 +28,7 @@ class UserConversationlist extends StatelessWidget {
         showUserActions: true,
         hasNotification: false,
       ),
-      drawer: const UserMenuBar(selectedIndex: 6),
+      drawer: const UserMenuBar(selectedIndex: 7),
       backgroundColor: Colors.white,
       body: SafeArea(
         child: UserPlanFeatureGate(
