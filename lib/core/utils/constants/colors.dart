@@ -180,4 +180,5 @@ class AppColors {
   static const Color supportFrameIcon = Color(0xFF8A95A9);
   static const Color supportOnlineDot = Color(0xFF22C55E);
   static const Color supportActiveStatusText = Color(0xFF16A34A);
+  static const Color supportBrowseButtonBg = Color(0xFF6B8CAD);
 }

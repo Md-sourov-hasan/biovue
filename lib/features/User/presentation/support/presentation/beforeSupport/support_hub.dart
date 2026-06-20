@@ -588,103 +588,10 @@ class UserSupportHubController extends GetxController {
                 ),
                 const SizedBox(height: 8),
                 ..._buildConnectionsList(),
-                // const SizedBox(height: 8),
-                // Row(
-                //   children: [
-                //     Expanded(
-                //       child: Text(
-                //         'Browse all professionals',
-                //         style: appSemiBoldStyle(
-                //           fontSize: 16,
-                //           lineHeight: 20,
-                //           color: AppColors.uiTitle,
-                //         ),
-                //       ),
-                //     ),
-                //     Text(
-                //       'View More',
-                //       style: appMediumStyle(
-                //         fontSize: 12,
-                //         lineHeight: 16,
-                //         color: const Color(0xFF06B0CC),
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // const SizedBox(height: 4),
-                // Text(
-                //   'Discover expert help across the BioVue network.',
-                //   style: appRegularStyle(
-                //     fontSize: 12,
-                //     lineHeight: 16,
-                //     color: AppColors.uiMuted,
-                //   ),
-                // ),
-                // const SizedBox(height: 10),
-                // ...SupportData.browse.map(
-                //   (item) => Padding(
-                //     padding: const EdgeInsets.only(bottom: 10),
-                //     child: _BrowseCard(
-                //       item: item,
-                //       onTapAction: () {
-                //         if (item.role == 'SUPPLEMENT SHOP') return;
-                //         Get.to(() => SupportProfileScreen(coach: item));
-                //       },
-                //     ),
-                //   ),
-                // ),
-                // const SizedBox(height: 8),
-                // Container(
-                //   padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                //   decoration: BoxDecoration(
-                //     color: const Color(0xFFDFF2F6),
-                //     borderRadius: BorderRadius.circular(12),
-                //     border: Border.all(color: const Color(0xFFC4E6F1)),
-                //   ),
-                //   child: Row(
-                //     crossAxisAlignment: CrossAxisAlignment.start,
-                //     children: [
-                //       Container(
-                //         height: 30,
-                //         width: 30,
-                //         decoration: BoxDecoration(
-                //           color: const Color(0xFF08B2C2),
-                //           borderRadius: BorderRadius.circular(8),
-                //         ),
-                //         child: const Icon(
-                //           Icons.favorite_border,
-                //           color: Colors.white,
-                //           size: 17,
-                //         ),
-                //       ),
-                //       const SizedBox(width: 10),
-                //       Expanded(
-                //         child: Column(
-                //           crossAxisAlignment: CrossAxisAlignment.start,
-                //           children: [
-                //             Text(
-                //               'Why professional support matters',
-                //               style: appSemiBoldStyle(
-                //                 fontSize: 15,
-                //                 lineHeight: 18,
-                //                 color: AppColors.uiTitle,
-                //               ),
-                //             ),
-                //             const SizedBox(height: 3),
-                //             Text(
-                //               'Working with a coach or clinic can dramatically improve your progress and long-term outcomes. BioVue data shows users with dedicated support hit their 5-year goals faster.',
-                //               style: appRegularStyle(
-                //                 fontSize: 12,
-                //                 lineHeight: 18,
-                //                 color: const Color(0xFF3C4A5F),
-                //               ),
-                //             ),
-                //           ],
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
+                const SizedBox(height: 18),
+                _buildBrowseSection(),
+                const SizedBox(height: 18),
+                _buildKickstartJourneyCard(),
               ],
             ),
           ),
@@ -997,6 +904,266 @@ class UserSupportHubController extends GetxController {
       );
       _openSupportChat(item);
     }
+  }
+
+  Widget _buildBrowseSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Browse all professionals',
+              style: appSemiBoldStyle(
+                fontSize: 16,
+                lineHeight: 20,
+                color: AppColors.uiTitle,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: AppColors.supportCardBorder.withOpacity(0.5)),
+              ),
+              child: const Icon(
+                Icons.chevron_left,
+                size: 18,
+                color: AppColors.uiMuted,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: AppColors.supportCardBorder.withOpacity(0.5)),
+              ),
+              child: const Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: AppColors.uiMuted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Discover expert help across the BioVue network.',
+          style: appRegularStyle(
+            fontSize: 13,
+            lineHeight: 18,
+            color: AppColors.uiMuted,
+          ),
+        ),
+        const SizedBox(height: 14),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildBrowseCard(
+                name: 'test Supplier',
+                role: 'TRAINER COACH',
+                imageAsset: '',
+                rating: '4.3',
+                isPlaceholder: true,
+                buttonText: 'View Profile',
+              ),
+              const SizedBox(width: 12),
+              _buildBrowseCard(
+                name: 'Nutritionist User',
+                role: 'NUTRITIONIST',
+                imageAsset: 'assets/images/Profile.jpg',
+                rating: '3.8',
+                isPlaceholder: false,
+                buttonText: 'View Profile',
+              ),
+              const SizedBox(width: 12),
+              _buildBrowseCard(
+                name: 'Supplement Supplier',
+                role: 'SUPPLEMENT SUPPLIER',
+                imageAsset: 'assets/images/banner3.jpg',
+                rating: '3.0',
+                isPlaceholder: false,
+                buttonText: 'View Shop',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBrowseCard({
+    required String name,
+    required String role,
+    required String imageAsset,
+    required String rating,
+    required bool isPlaceholder,
+    required String buttonText,
+  }) {
+    return Container(
+      width: 180,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.supportCardBorder),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(12),
+              color: isPlaceholder ? AppColors.supportFrameBg : null,
+              image: isPlaceholder
+                  ? null
+                  : DecorationImage(
+                      image: AssetImage(imageAsset),
+                      fit: BoxFit.cover,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.grey,
+                        BlendMode.saturation,
+                      ),
+                    ),
+            ),
+            child: isPlaceholder
+                ? const Icon(
+                    Icons.person_outline,
+                    color: AppColors.supportFrameIcon,
+                    size: 28,
+                  )
+                : null,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            role,
+            style: appBoldStyle(
+              fontSize: 10,
+              color: AppColors.supportExploreHeader,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: appBoldStyle(
+              fontSize: 14,
+              color: AppColors.uiTitle,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.star,
+                color: Colors.orange,
+                size: 14,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                rating,
+                style: appBoldStyle(
+                  fontSize: 12,
+                  color: AppColors.uiTitle,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.supportBrowseButtonBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  buttonText,
+                  style: appMediumStyle(
+                    fontSize: 12,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward,
+                  color: Colors.white,
+                  size: 12,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKickstartJourneyCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.supportCardBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 44,
+            width: 44,
+            decoration: const BoxDecoration(
+              color: AppColors.supportTabSelected,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.favorite,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Kickstart Your Health Journey',
+                  style: appBoldStyle(
+                    fontSize: 16,
+                    lineHeight: 20,
+                    color: AppColors.uiTitle,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Expert support accelerates progress! Use BioVue to connect with professionals, build core habits, and unlock highly personalized health insights.',
+                  style: appRegularStyle(
+                    fontSize: 13,
+                    lineHeight: 18,
+                    color: AppColors.uiMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
