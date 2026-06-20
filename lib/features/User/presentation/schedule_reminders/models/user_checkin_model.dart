@@ -31,10 +31,15 @@ class UserCheckinItemModel {
       parsedScheduledBy = json['scheduled_by_name'].toString();
     }
 
+    String parsedStatus = json['status']?.toString() ?? 'Scheduled';
+    if (parsedStatus.isNotEmpty) {
+      parsedStatus = parsedStatus[0].toUpperCase() + parsedStatus.substring(1);
+    }
+
     return UserCheckinItemModel(
       id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
       checkInType: json['check_in_type']?.toString() ?? 'Check-in',
-      status: json['status']?.toString() ?? 'Scheduled',
+      status: parsedStatus,
       startAt: startAt,
       scheduledBy: parsedScheduledBy,
     );

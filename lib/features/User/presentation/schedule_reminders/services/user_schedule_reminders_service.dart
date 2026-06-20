@@ -27,13 +27,14 @@ class UserScheduleRemindersService {
       return [];
     }
 
-    debugPrint('UserScheduleRemindersService: Requesting check-ins from ${ApiEndpoints.calendarSchedules}');
+    debugPrint('UserScheduleRemindersService: Requesting check-ins from ${ApiEndpoints.mySchedules}');
     final response = await _networkCaller.getRequest(
-      ApiEndpoints.calendarSchedules,
+      ApiEndpoints.mySchedules,
       token: authHeader,
     );
 
     debugPrint('UserScheduleRemindersService Check-ins response: status code = ${response.statusCode}, isSuccess = ${response.isSuccess}');
+    debugPrint('UserScheduleRemindersService Check-ins responseData (Raw): ${response.responseData}');
     if (!response.isSuccess) {
       throw Exception(
         response.errorMessage.isNotEmpty

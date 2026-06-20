@@ -36,6 +36,10 @@ class UserScheduleRemindersController extends GetxController {
         _applyFallbackCheckins();
       } else {
         checkins.assignAll(fetchedCheckins);
+        debugPrint('UserScheduleRemindersController: Successfully loaded check-ins:');
+        for (var checkin in checkins) {
+          debugPrint('  - Check-in ID: ${checkin.id}, Type: ${checkin.checkInType}, Status: ${checkin.status}, StartAt: ${checkin.startAt}, ScheduledBy: ${checkin.scheduledBy}');
+        }
       }
 
       if (fetchedReminders.isEmpty) {
