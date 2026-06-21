@@ -11,6 +11,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
     required this.onClose,
     this.logoSize = 28,
     this.statusChild,
+    this.onUpgradeTap,
   });
 
   final String title;
@@ -19,6 +20,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
   final double logoSize;
   final VoidCallback onClose;
   final Widget? statusChild;
+  final VoidCallback? onUpgradeTap;
 
   @override
   Widget build(BuildContext context) {
@@ -59,14 +61,58 @@ class AppDrawerHeaderCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: getTextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        lineHeight: 18,
-                        color: const Color(0xFF1F2D2E),
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            overflow: TextOverflow.ellipsis,
+                            style: getTextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              lineHeight: 18,
+                              color: const Color(0xFF1F2D2E),
+                            ),
+                          ),
+                        ),
+                        if (onUpgradeTap != null) ...[
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: onUpgradeTap,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF15A7A5),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.workspace_premium_rounded,
+                                    color: Colors.white,
+                                    size: 11,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'Upgrade',
+                                    style: getTextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      lineHeight: 12,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

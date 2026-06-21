@@ -317,6 +317,15 @@ class GlobalAppDrawer extends StatelessWidget {
                         logoAssetPath: logoAssetPath,
                         logoSize: logoHeight,
                         onClose: () => Navigator.of(context).pop(),
+                        onUpgradeTap: () {
+                          Navigator.of(context).pop();
+                          final String profession = (StorageService.professionType ?? '').trim().toLowerCase();
+                          final bool isSupplier = profession == 'supplement_supplier';
+                          final String targetRoute = isSupplier
+                              ? AppRoute.getSupplierSubscriptionBilling()
+                              : AppRoute.getTrainerSubscriptionBilling();
+                          Get.toNamed(targetRoute);
+                        },
                         statusChild: shouldShowStatus
                             ? AppDrawerStatusCard(
                                 creditsLabel: statusSnapshot.creditsLabel,

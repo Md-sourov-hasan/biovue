@@ -133,6 +133,10 @@ class UserMenuBar extends StatelessWidget {
                   subtitle: 'Plan access snapshot',
                   logoAssetPath: logoAssetPath,
                   onClose: () => Navigator.of(context).pop(),
+                  onUpgradeTap: () {
+                    Navigator.of(context).pop();
+                    Get.toNamed(AppRoute.getuserSubscriptionBilling());
+                  },
                   statusChild: Obx(
                     () => AppDrawerStatusCard(
                       creditsLabel: planAccess.compactProjectionCreditsLabel,
