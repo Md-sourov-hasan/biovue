@@ -25,7 +25,7 @@ class AppDrawerHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      padding: const EdgeInsets.fromLTRB(12, 15, 8, 15),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(14),
@@ -77,13 +77,13 @@ class AppDrawerHeaderCard extends StatelessWidget {
                           ),
                         ),
                         if (onUpgradeTap != null) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           GestureDetector(
                             onTap: onUpgradeTap,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
+                                horizontal: 10,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF15A7A5),
@@ -95,15 +95,15 @@ class AppDrawerHeaderCard extends StatelessWidget {
                                   const Icon(
                                     Icons.workspace_premium_rounded,
                                     color: Colors.white,
-                                    size: 11,
+                                    size: 12.5,
                                   ),
-                                  const SizedBox(width: 3),
+                                  const SizedBox(width: 4),
                                   Text(
                                     'Upgrade',
                                     style: getTextStyle(
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      lineHeight: 12,
+                                      lineHeight: 13,
                                       color: Colors.white,
                                     ),
                                   ),
