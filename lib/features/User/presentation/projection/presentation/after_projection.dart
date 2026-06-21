@@ -447,50 +447,57 @@ class _ResultCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: networkImageProvider != null
-                ? Image(
-                    image: networkImageProvider,
-                    height: 300,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (
-                      context,
-                      child,
-                      loadingProgress,
-                    ) {
-                      if (loadingProgress == null) return child;
-                      return const _ImageShimmer(height: 300);
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      debugPrint(
-                        'PROJECTION_IMAGE_LOAD_FAILED: '
-                        'raw=${data.projectionUrl}, '
-                        'resolved=$resolvedProjectionUrl, '
-                        'error=$error',
-                      );
-                      return Container(
-                        height: 300,
-                        color: const Color(0xFFE5E9F0),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Image failed to load',
-                          style: appRegularStyle(
-                            fontSize: 12,
-                            lineHeight: 16,
-                            color: const Color(0xFF6B778C),
+          GestureDetector(
+            onTap: () => _showFullScreenPreview(
+              context,
+              networkImageProvider,
+              data.projectionUrl,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: networkImageProvider != null
+                  ? Image(
+                      image: networkImageProvider,
+                      height: 500,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                      loadingBuilder: (
+                        context,
+                        child,
+                        loadingProgress,
+                      ) {
+                        if (loadingProgress == null) return child;
+                        return const _ImageShimmer(height: 500);
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        debugPrint(
+                          'PROJECTION_IMAGE_LOAD_FAILED: '
+                          'raw=${data.projectionUrl}, '
+                          'resolved=$resolvedProjectionUrl, '
+                          'error=$error',
+                        );
+                        return Container(
+                          height: 500,
+                          color: const Color(0xFFE5E9F0),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Image failed to load',
+                            style: appRegularStyle(
+                              fontSize: 12,
+                              lineHeight: 16,
+                              color: const Color(0xFF6B778C),
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  )
-                : Image.asset(
-                    data.projectionUrl,
-                    height: 300,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                        );
+                      },
+                    )
+                  : Image.asset(
+                      data.projectionUrl,
+                      height: 500,
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                    ),
+            ),
           ),
           const SizedBox(height: 10),
           _MetricRow(
@@ -561,6 +568,45 @@ class _ResultCard extends StatelessWidget {
           }),
         ],
       ),
+    );
+  }
+
+  void _showFullScreenPreview(
+    BuildContext context,
+    ImageProvider<Object>? provider,
+    String assetPath,
+  ) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black,
+      builder: (BuildContext context) {
+        return Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white, size: 28),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          body: Center(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4.0,
+              child: provider != null
+                  ? Image(
+                      image: provider,
+                      fit: BoxFit.contain,
+                    )
+                  : Image.asset(
+                      assetPath,
+                      fit: BoxFit.contain,
+                    ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1004,7 +1050,7 @@ class _ResultCardShimmer extends StatelessWidget {
         children: const [
           _ShimmerLine(widthFactor: 0.6, height: 12),
           SizedBox(height: 10),
-          _ImageShimmer(height: 300),
+          _ImageShimmer(height: 500),
           SizedBox(height: 12),
           _ShimmerLine(widthFactor: 0.5, height: 10),
           SizedBox(height: 8),
