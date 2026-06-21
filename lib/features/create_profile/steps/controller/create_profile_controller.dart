@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:biovue/core/core.dart';
-import 'package:biovue/core/services/app_flow_service.dart';
+import 'package:biovue/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
@@ -358,7 +358,9 @@ class CreateProfileController extends GetxController {
     try {
       final XFile? image = await _picker.pickImage(
         source: source,
-        imageQuality: 85,
+        imageQuality: 80,
+        maxWidth: 1024,
+        maxHeight: 1024,
       );
       if (image == null) return;
       selectedProfileImage.value = File(image.path);
@@ -549,33 +551,8 @@ class CreateProfileController extends GetxController {
       EasyLoading.showSuccess('Your profile has been saved.');
       // Previous flow used an intermediate welcome/pricing step here.
       // The new flow sends the user straight into their allowed dashboard.
-      Get.offAllNamed(AppFlowService.resolveDashboardRoute());
+      Get.offAllNamed(AppRoute.getUserSubscriptionBilling(), arguments: {'fromSignup': true});
 
-      // insights (run in parallel in the background to reduce wait time)
-      final dynamic userIdPayload = int.tryParse(userIdRaw) ?? userIdRaw.trim();
-      unawaited(Future.wait([
-        _networkCaller.postRequest(
-          ApiEndpoints.insightsFetch,
-          body: {'user_id': userIdPayload},
-          token: authToken,
-        ),
-        _networkCaller.postRequest(
-          ApiEndpoints.futureInsightsFetch,
-          body: {
-            'user_id': userIdPayload,
-            'timeframe': '5 years',
-          },
-          token: authToken,
-        ),
-      ]).then((results) {
-        final insightsResponse = results[0];
-        final futureInsightsResponse = results[1];
-
-        AppLoggerHelper.debug("Insights: $insightsResponse");
-        AppLoggerHelper.debug("Future Insights: $futureInsightsResponse");
-      }).catchError((error) {
-        AppLoggerHelper.error('Insights background fetch failed', error);
-      }));
     } catch (e) {
       _showUserMessage(
         _friendlyErrorMessage(_normalizeError(e)),

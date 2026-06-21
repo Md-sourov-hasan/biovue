@@ -19,7 +19,7 @@ class UserSubscriptionBillingScreen extends StatelessWidget {
     return PopScope<void>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, void result) {
-        if (!didPop) {
+        if (!didPop && !controller.fromSignup) {
           controller.backToSettings();
         }
       },
@@ -28,6 +28,8 @@ class UserSubscriptionBillingScreen extends StatelessWidget {
         appBar: UserSectionAppBar(
           backLabel: controller.backLabel,
           onBack: controller.backToSettings,
+          showBackButton: !controller.fromSignup,
+          showAvatar: !controller.fromSignup,
         ),
         body: SafeArea(
           child: Obx(

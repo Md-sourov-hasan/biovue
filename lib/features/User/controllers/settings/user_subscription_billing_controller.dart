@@ -212,6 +212,14 @@ class UserSubscriptionBillingController extends GetxController {
   final RxBool isCancellingPlan = false.obs;
   final RxBool isLoadingPaymentHistory = false.obs;
 
+  bool get fromSignup {
+    final dynamic args = Get.arguments;
+    if (args is Map<String, dynamic>) {
+      return args['fromSignup'] == true;
+    }
+    return false;
+  }
+
   bool _didChangeSubscription = false;
 
   String get backLabel => 'Back to Settings';
@@ -736,6 +744,10 @@ class UserSubscriptionBillingController extends GetxController {
       '${plan.name} is now selected.',
       duration: const Duration(seconds: 2),
     );
+
+    if (fromSignup) {
+      Get.offAllNamed(AppRoute.getWellcomeScreen(), arguments: {'preparing': true});
+    }
   }
 
   String displayBillingChipLabel(String cycle) {

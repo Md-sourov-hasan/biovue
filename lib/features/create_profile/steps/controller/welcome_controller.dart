@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:biovue/core/services/storage_service.dart';
+import 'package:biovue/core/core.dart';
 import 'package:biovue/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
@@ -24,12 +24,48 @@ class WelcomeController extends GetxController {
         (Get.arguments is Map) && ((Get.arguments as Map)['preparing'] == true);
     if (preparing) {
       isPreparing.value = true;
+      _triggerInsightsFetch();
       Timer(const Duration(seconds: 6), () {
         if (!isClosed) {
           isPreparing.value = false;
         }
       });
     }
+  }
+
+  void _triggerInsightsFetch() {
+    final String userIdRaw = (StorageService.userId ?? '').trim();
+    if (userIdRaw.isEmpty) return;
+
+    final String token = (StorageService.token ?? '').trim();
+    if (token.isEmpty) return;
+
+    final String tokenType = (StorageService.tokenType ?? 'Bearer').trim();
+    final String authToken = '${tokenType[0].toUpperCase()}${tokenType.substring(1)} $token';
+
+    final dynamic userIdPayload = int.tryParse(userIdRaw) ?? userIdRaw.trim();
+    unawaited(Future.wait([
+      NetworkCaller().postRequest(
+        ApiEndpoints.insightsFetch,
+        body: {'user_id': userIdPayload},
+        token: authToken,
+      ),
+      NetworkCaller().postRequest(
+        ApiEndpoints.futureInsightsFetch,
+        body: {
+          'user_id': userIdPayload,
+          'timeframe': '5 years',
+        },
+        token: authToken,
+      ),
+    ]).then((results) {
+      final insightsResponse = results[0];
+      final futureInsightsResponse = results[1];
+      AppLoggerHelper.debug("Insights from Welcome: $insightsResponse");
+      AppLoggerHelper.debug("Future Insights from Welcome: $futureInsightsResponse");
+    }).catchError((error) {
+      AppLoggerHelper.error('Insights background fetch failed in Welcome', error);
+    }));
   }
 
   Future<void> onGoToDashboard() async {
