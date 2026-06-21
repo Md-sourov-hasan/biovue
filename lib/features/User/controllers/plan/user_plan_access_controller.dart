@@ -241,6 +241,9 @@ class UserPlanAccessController extends GetxController {
     if (isPlanExpired.value) {
       return true;
     }
+    if (_isAllowedWithZeroCredits(feature)) {
+      return false;
+    }
     if (projectionLimit.value <= 0) {
       return true;
     }
@@ -256,6 +259,9 @@ class UserPlanAccessController extends GetxController {
     }
     if (isPlanExpired.value) {
       return 'Your $activePlanName plan has expired. Please upgrade to continue.';
+    }
+    if (_isAllowedWithZeroCredits(feature)) {
+      return '';
     }
 
     final int limit = projectionLimit.value;
@@ -339,6 +345,11 @@ class UserPlanAccessController extends GetxController {
   bool _isAlwaysAvailable(UserPlanFeature feature) {
     return feature == UserPlanFeature.dashboard ||
         feature == UserPlanFeature.settings;
+  }
+
+  bool _isAllowedWithZeroCredits(UserPlanFeature feature) {
+    return feature == UserPlanFeature.assignedPrograms ||
+        feature == UserPlanFeature.scheduleReminders;
   }
 
   void _openUpgradeScreen() {
