@@ -78,11 +78,15 @@ class UserScheduleRemindersScreen extends StatelessWidget {
                       SizedBox(height: 12.h),
                       if (controller.checkins.isEmpty)
                         _buildEmptyState('No upcoming check-ins scheduled.')
-                      else
+                      else ...[
                         ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: controller.checkins.length,
+                          itemCount: controller.showAllCheckins.value
+                              ? controller.checkins.length
+                              : (controller.checkins.length > 2
+                                  ? 2
+                                  : controller.checkins.length),
                           itemBuilder: (context, index) {
                             return _buildCheckinCard(
                               context,
@@ -90,6 +94,32 @@ class UserScheduleRemindersScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        if (controller.checkins.length > 2) ...[
+                          SizedBox(height: 8.h),
+                          Align(
+                            alignment: Alignment.center,
+                            child: TextButton(
+                              onPressed: () {
+                                controller.showAllCheckins.value =
+                                    !controller.showAllCheckins.value;
+                              },
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFF15A7A5),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                              ),
+                              child: Text(
+                                controller.showAllCheckins.value
+                                    ? 'Show Less'
+                                    : 'View All',
+                                style: appSemiBoldStyle(
+                                  fontSize: 13,
+                                  color: const Color(0xFF15A7A5),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                       SizedBox(height: 28.h),
 
                       // Section 2: Last 5 Reminders

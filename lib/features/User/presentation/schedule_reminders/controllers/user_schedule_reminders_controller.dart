@@ -12,6 +12,8 @@ class UserScheduleRemindersController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
+  final RxBool showAllCheckins = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -31,6 +33,8 @@ class UserScheduleRemindersController extends GetxController {
       final fetchedCheckins = results[0] as List<UserCheckinItemModel>;
       final fetchedReminders = results[1] as List<UserReminderItemModel>;
 
+      // Sort upcoming checkins descending by startAt (newest first)
+      fetchedCheckins.sort((a, b) => b.startAt.compareTo(a.startAt));
       checkins.assignAll(fetchedCheckins);
       debugPrint('UserScheduleRemindersController: Successfully loaded check-ins:');
       for (var checkin in checkins) {
