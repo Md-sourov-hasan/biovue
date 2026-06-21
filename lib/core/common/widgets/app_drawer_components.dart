@@ -24,127 +24,134 @@ class AppDrawerHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 15, 8, 15),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.uiBorder.withValues(alpha: 0.75),
+    return GestureDetector(
+      onTap: onUpgradeTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 15, 8, 15),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: AppColors.uiBorder.withValues(alpha: 0.75),
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF5F4),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.uiBorder.withValues(alpha: 0.9),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Image.asset(
-                    logoAssetPath,
-                    fit: BoxFit.contain,
-                    height: logoSize,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            overflow: TextOverflow.ellipsis,
-                            style: getTextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              lineHeight: 18,
-                              color: const Color(0xFF1F2D2E),
-                            ),
-                          ),
-                        ),
-                        if (onUpgradeTap != null) ...[
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: onUpgradeTap,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF15A7A5),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.workspace_premium_rounded,
-                                    color: Colors.white,
-                                    size: 12.5,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Upgrade',
-                                    style: getTextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      lineHeight: 13,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: getTextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        lineHeight: 15,
-                        color: const Color(0xFF7A8793),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: onClose,
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFF2F7F8),
-                  foregroundColor: AppColors.textPrimary,
-                  shape: RoundedRectangleBorder(
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF5F4),
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.uiBorder.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Image.asset(
+                      logoAssetPath,
+                      fit: BoxFit.contain,
+                      height: logoSize,
+                    ),
                   ),
                 ),
-                icon: const Icon(Icons.close_rounded, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              overflow: TextOverflow.ellipsis,
+                              style: getTextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                lineHeight: 18,
+                                color: const Color(0xFF1F2D2E),
+                              ),
+                            ),
+                          ),
+                          if (onUpgradeTap != null) ...[
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: onUpgradeTap,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF15A7A5),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.workspace_premium_rounded,
+                                      color: Colors.white,
+                                      size: 12.5,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Upgrade',
+                                      style: getTextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        lineHeight: 13,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: getTextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w400,
+                          lineHeight: 15,
+                          color: const Color(0xFF7A8793),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: onClose,
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFFF2F7F8),
+                    foregroundColor: AppColors.textPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                ),
+              ],
+            ),
+            if (statusChild != null) ...[
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () {}, // Consume tap to prevent triggering upgrade screen
+                child: statusChild!,
               ),
             ],
-          ),
-          if (statusChild != null) ...[
-            const SizedBox(height: 8),
-            statusChild!,
           ],
-        ],
+        ),
       ),
     );
   }
