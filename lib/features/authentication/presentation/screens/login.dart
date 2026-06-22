@@ -45,6 +45,10 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 2.4.h),
+                    const _Label('Login as'),
+                    SizedBox(height: 0.6.h),
+                    _LoginAsDropdown(controller: controller),
+                    SizedBox(height: 1.6.h),
                     const _Label('Email address'),
                     SizedBox(height: 0.6.h),
                     AppTextField(
@@ -233,5 +237,138 @@ class _Label extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _LoginAsDropdown extends StatelessWidget {
+  final LoginController controller;
+
+  const _LoginAsDropdown({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final selectedValue = controller.selectedLoginRole.value;
+      final selectedOption = LoginController.roleOptions.firstWhere(
+        (opt) => opt.value == selectedValue,
+        orElse: () => LoginController.roleOptions.first,
+      );
+
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return PopupMenuButton<String>(
+            initialValue: selectedValue,
+            onSelected: (val) {
+              controller.selectedLoginRole.value = val;
+            },
+            position: PopupMenuPosition.under,
+            offset: const Offset(0, 4),
+            color: AppColors.primaryBackground,
+            surfaceTintColor: AppColors.primaryBackground,
+            elevation: 4,
+            constraints: BoxConstraints(
+              minWidth: constraints.maxWidth,
+              maxWidth: constraints.maxWidth,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: AppColors.info.withValues(alpha: 0.15),
+                width: 1,
+              ),
+            ),
+            itemBuilder: (context) {
+              return LoginController.roleOptions.map((option) {
+                final bool isSelected = option.value == selectedValue;
+                return PopupMenuItem<String>(
+                  value: option.value,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: option.iconBgColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          option.icon,
+                          color: option.iconColor,
+                          size: 18,
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      Expanded(
+                        child: Text(
+                          option.label,
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: isSelected
+                                ? AppColors.primarybutton
+                                : AppColors.textPrimary,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      if (isSelected)
+                        const Icon(
+                          Icons.circle,
+                          color: AppColors.primarybutton,
+                          size: 8,
+                        ),
+                    ],
+                  ),
+                );
+              }).toList();
+            },
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: 4.w,
+                vertical: 1.2.h,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3FBFA),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.info.withValues(alpha: 0.15),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: selectedOption.iconBgColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      selectedOption.icon,
+                      color: selectedOption.iconColor,
+                      size: 20,
+                    ),
+                  ),
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: Text(
+                      selectedOption.label,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    });
   }
 }

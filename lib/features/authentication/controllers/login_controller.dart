@@ -6,6 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 
+class LoginRoleOption {
+  final String value;
+  final String label;
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBgColor;
+
+  const LoginRoleOption({
+    required this.value,
+    required this.label,
+    required this.icon,
+    required this.iconColor,
+    required this.iconBgColor,
+  });
+}
+
 class LoginController extends GetxController {
   LoginController({LoginApiService? apiService})
       : _apiService = apiService ?? LoginApiService();
@@ -18,6 +34,32 @@ class LoginController extends GetxController {
 
   final RxBool hidePassword = true.obs;
   final RxBool isSubmitting = false.obs;
+
+  static const List<LoginRoleOption> roleOptions = [
+    LoginRoleOption(
+      value: 'individual',
+      label: 'Individual User',
+      icon: Icons.person_outline_rounded,
+      iconColor: Color(0xFF1B72E8),
+      iconBgColor: Color(0xFFE8F0FE),
+    ),
+    LoginRoleOption(
+      value: 'trainer',
+      label: 'Trainer / Coach',
+      icon: Icons.fitness_center_rounded,
+      iconColor: Color(0xFF137333),
+      iconBgColor: Color(0xFFE6F4EA),
+    ),
+    LoginRoleOption(
+      value: 'supplier',
+      label: 'Supplement Supplier',
+      icon: Icons.local_mall_outlined,
+      iconColor: Color(0xFFB06000),
+      iconBgColor: Color(0xFFFEF7E0),
+    ),
+  ];
+
+  final RxString selectedLoginRole = 'individual'.obs;
 
   void togglePasswordVisibility() {
     hidePassword.value = !hidePassword.value;
@@ -71,6 +113,23 @@ class LoginController extends GetxController {
           result.data?['user']?['user_type']?.toString() ?? '';
       final String profileCompletedMessage =
           result.data?['user']?['is_profile_completed']?.toString() ?? '';
+
+      // Validate profession/user type against selected role
+      final String selectedRole = selectedLoginRole.value;
+      if (selectedRole == 'individual') {
+        if (userType != 'individual') {
+          throw Exception('This email is not registered as an Individual User.');
+        }
+      } else if (selectedRole == 'trainer') {
+        if (userType != 'professional' ||
+            (professionType != 'trainer_coach' && professionType != 'nutritionist')) {
+          throw Exception('This email is not registered as a Trainer / Coach.');
+        }
+      } else if (selectedRole == 'supplier') {
+        if (userType != 'professional' || professionType != 'supplement_supplier') {
+          throw Exception('This email is not registered as a Supplement Supplier.');
+        }
+      }
 
       // Save login data to storage
       await StorageService.saveLoginData(
