@@ -71,6 +71,7 @@ class UserSubscriptionBillingScreen extends StatelessWidget {
                         plan: _mapPlanTile(
                           plan,
                           controller.isPlanHighlighted(plan.id),
+                          controller.selectedBillingCycle.value,
                         ),
                         onTap: () => controller.selectPlan(plan.id),
                       ),
@@ -81,8 +82,7 @@ class UserSubscriptionBillingScreen extends StatelessWidget {
               onConfirm: controller.confirmChanges,
               confirmFillColor: controller.selectedPlan == null
                   ? const Color(0xFF95A3B8)
-                  : controller.selectedPlan?.id ==
-                          controller.currentPlanId.value
+                  : controller.isSelectedPlanActive
                       ? const Color(0xFF95A3B8)
                       : const Color(0xFF18A8AA),
               isProcessingSelection: controller.isProcessingSelection,
@@ -93,12 +93,13 @@ class UserSubscriptionBillingScreen extends StatelessWidget {
     );
   }
 
-  SubscriptionPlan _mapPlanTile(UserSubscriptionPlan plan, bool isSelected) {
+  SubscriptionPlan _mapPlanTile(
+      UserSubscriptionPlan plan, bool isSelected, String selectedCycle) {
     return SubscriptionPlan(
       name: plan.name,
       subtitle: plan.subtitle,
-      price: plan.displayPrice,
-      period: plan.displayPeriod,
+      price: plan.getDisplayPriceForCycle(selectedCycle),
+      period: plan.getDisplayPeriodForCycle(selectedCycle),
       trailingNote: plan.trailingNote,
       benefits: plan.previewBenefits,
       isSelected: isSelected,
