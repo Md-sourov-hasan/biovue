@@ -226,19 +226,13 @@ class UserPlanAccessController extends GetxController {
     if (_isAlwaysAvailable(feature)) {
       return false;
     }
-    if (!hasPlan) {
+    if (!hasPlan || isPlanExpired.value || cycleDaysLeft.value <= 0) {
       return true;
     }
-    if (isPlanExpired.value) {
-      return true;
+    if (projectionsRemaining.value <= 0 || projectionLimit.value <= 0) {
+      return feature == UserPlanFeature.projection;
     }
-    if (_isAllowedWithZeroCredits(feature)) {
-      return false;
-    }
-    if (projectionLimit.value <= 0) {
-      return true;
-    }
-    return projectionsRemaining.value <= 0;
+    return false;
   }
 
   String lockMessage(UserPlanFeature feature) {

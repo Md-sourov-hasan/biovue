@@ -213,10 +213,7 @@ class ProfessionalPlanAccessController extends GetxController {
     if (_isAlwaysAvailable(feature)) {
       return false;
     }
-    if (!hasPlan) {
-      return true;
-    }
-    if (isPlanExpired.value) {
+    if (!hasPlan || isPlanExpired.value || cycleDaysLeft.value <= 0) {
       return true;
     }
     return !unlockedFeatures.contains(feature);
@@ -508,7 +505,9 @@ class ProfessionalPlanAccessController extends GetxController {
   bool _isAlwaysAvailable(ProfessionalPlanFeature feature) {
     return feature == ProfessionalPlanFeature.settings ||
         feature == ProfessionalPlanFeature.profile ||
-        feature == ProfessionalPlanFeature.notifications;
+        feature == ProfessionalPlanFeature.notifications ||
+        feature == ProfessionalPlanFeature.trainerDashboard ||
+        feature == ProfessionalPlanFeature.supplierDashboard;
   }
 
   void _applyGuestState() {
