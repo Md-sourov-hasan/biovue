@@ -146,7 +146,8 @@ class AppDrawerHeaderCard extends StatelessWidget {
             if (statusChild != null) ...[
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () {}, // Consume tap to prevent triggering upgrade screen
+                onTap:
+                    () {}, // Consume tap to prevent triggering upgrade screen
                 child: statusChild!,
               ),
             ],
