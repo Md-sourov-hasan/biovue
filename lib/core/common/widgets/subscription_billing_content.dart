@@ -3,6 +3,9 @@ import 'package:biovue/core/common/widgets/custom_button.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/core/common/widgets/shimmer.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:sizer/sizer.dart';
+
 
 class SubscriptionBillingContent extends StatelessWidget {
   const SubscriptionBillingContent({
@@ -540,7 +543,13 @@ class _BillingActionCard extends StatelessWidget {
                   text: 'Cancel Plan',
                   onPressed:
                       canCancelSubscription && onCancelSubscription != null
-                          ? onCancelSubscription!
+                          ? () async {
+                              final bool? confirm =
+                                  await _showCancelConfirmationDialog(context);
+                              if (confirm == true) {
+                                onCancelSubscription!();
+                              }
+                            }
                           : () {},
                   fillColor: canCancelSubscription
                       ? Colors.white
@@ -577,6 +586,121 @@ class _BillingActionCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Future<bool?> _showCancelConfirmationDialog(BuildContext context) {
+    return Get.dialog<bool>(
+      Dialog(
+        insetPadding: EdgeInsets.all(20.sp),
+        backgroundColor: AppColors.uiModalSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.sp),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(16.sp),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 24.sp,
+                    height: 24.sp,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(10.sp),
+                      border: Border.all(color: const Color(0xFFFFE4E6)),
+                    ),
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      size: 14.sp,
+                      color: const Color(0xFFE11D48),
+                    ),
+                  ),
+                  SizedBox(width: 10.sp),
+                  Expanded(
+                    child: Text(
+                      'Cancel Subscription?',
+                      style: getTextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        lineHeight: 22,
+                        color: AppColors.uiTitle,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.sp),
+              Text(
+                'Are you sure you want to cancel your current subscription plan? You will lose access to premium features.',
+                style: getTextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  lineHeight: 18,
+                  color: AppColors.uiBody,
+                ),
+              ),
+              SizedBox(height: 18.sp),
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => Get.back(result: false),
+                      borderRadius: BorderRadius.circular(12.sp),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 12.sp),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(12.sp),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Text(
+                          'Keep Plan',
+                          textAlign: TextAlign.center,
+                          style: getTextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            lineHeight: 18,
+                            color: const Color(0xFF475569),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.sp),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => Get.back(result: true),
+                      borderRadius: BorderRadius.circular(12.sp),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 12.sp),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE11D48),
+                          borderRadius: BorderRadius.circular(12.sp),
+                        ),
+                        child: Text(
+                          'Yes, Cancel',
+                          textAlign: TextAlign.center,
+                          style: getTextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            lineHeight: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: true,
     );
   }
 }
