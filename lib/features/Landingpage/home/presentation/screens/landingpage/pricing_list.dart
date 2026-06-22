@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:biovue/core/common/widgets/common_appbar.dart';
-import 'package:biovue/core/common/widgets/custom_switch.dart';
 import 'package:biovue/core/common/widgets/shimmer.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/Landingpage/home/controllers/subscription_controler.dart';
@@ -206,6 +205,37 @@ class PricingList extends StatelessWidget {
             ),
           ),
         ),
+        if (showBillingToggle) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'Billing Cycle',
+            style: TextStyle(
+              color: AppColors.subscriptionTitle,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Switch between monthly and annual plans.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.subscriptionMutedText,
+                fontSize: 13.5,
+                height: 1.4,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildBillingToggle(
+            leftLabel: toggleLeftLabel,
+            rightLabel: toggleRightLabel,
+            isRightSelected: isRightSelected,
+            onToggle: onToggle,
+          ),
+        ],
         const SizedBox(height: 16),
         Text(
           audienceLabel,
@@ -215,15 +245,6 @@ class PricingList extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        if (showBillingToggle) ...[
-          const SizedBox(height: 14),
-          _buildBillingToggle(
-            leftLabel: toggleLeftLabel,
-            rightLabel: toggleRightLabel,
-            isRightSelected: isRightSelected,
-            onToggle: onToggle,
-          ),
-        ],
       ],
     );
   }
@@ -245,42 +266,81 @@ class PricingList extends StatelessWidget {
             leftLabel,
             style: TextStyle(
               color: isRightSelected
-                  ? AppColors.subscriptionMutedText
-                  : AppColors.subscriptionBodyText,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+                  ? const Color(0xFF8A96A6)
+                  : const Color(0xFF1F2D2E),
+              fontSize: 14.5,
+              fontWeight: isRightSelected ? FontWeight.w500 : FontWeight.w700,
             ),
           ),
         ),
-        const SizedBox(width: 12),
-        CustomSwitch(
-          value: isRightSelected,
-          onChanged: (_) => onToggle(),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: onToggle,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 44,
+            height: 24,
+            padding: const EdgeInsets.symmetric(horizontal: 2.5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: isRightSelected
+                  ? const Color(0xFF2F6BFF)
+                  : const Color(0xFFCBD5E1),
+            ),
+            alignment: isRightSelected
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 2,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: () {
             if (!isRightSelected) onToggle();
           },
           child: Text(
-            rightLabel,
+            rightLabel == 'Annually' ? 'Annual' : rightLabel,
             style: TextStyle(
               color: isRightSelected
-                  ? AppColors.subscriptionBodyText
-                  : AppColors.subscriptionMutedText,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+                  ? const Color(0xFF1F2D2E)
+                  : const Color(0xFF8A96A6),
+              fontSize: 14.5,
+              fontWeight: isRightSelected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),
-        SizedBox(width: 5.sp),
+        const SizedBox(width: 8),
         Container(
-          padding: EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: AppColors.info.withAlpha(30),
-            borderRadius: BorderRadius.circular(20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 4,
           ),
-          child: Text("Save 10%"),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE6F0FF),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Text(
+            'SAVE 10%',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2F6BFF),
+            ),
+          ),
         )
       ],
     );

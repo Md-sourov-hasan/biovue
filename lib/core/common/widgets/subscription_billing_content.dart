@@ -128,63 +128,135 @@ class SubscriptionBillingContent extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Text(
-                billingCycleHeadline,
-                style: appBoldStyle(
-                  fontSize: 16,
-                  lineHeight: 18,
-                  color: AppColors.uiTitle,
+          SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  billingCycleHeadline,
+                  textAlign: TextAlign.center,
+                  style: appBoldStyle(
+                    fontSize: 20,
+                    lineHeight: 18,
+                    color: AppColors.uiTitle,
+                  ),
                 ),
-              ),
-              if (showBillingChooser) ...[
-                const Spacer(),
-                ...billingCycles.map(
-                  (String cycle) => Padding(
-                    padding: EdgeInsets.only(
-                      left: cycle == billingCycles.first ? 0 : 12,
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => onBillingCycleChanged(cycle),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selectedBillingCycle == cycle
-                              ? const Color(0xFFE6F9FF)
-                              : const Color(0xFFF3F6FA),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          displayBillingChipLabel(cycle),
-                          style: appMediumStyle(
-                            fontSize: 12.5,
-                            lineHeight: 15,
-                            color: selectedBillingCycle == cycle
-                                ? const Color(0xFF00A9DA)
-                                : const Color(0xFF8A96A6),
+                const SizedBox(height: 8),
+                Text(
+                  billingHint,
+                  textAlign: TextAlign.center,
+                  style: appRegularStyle(
+                    fontSize: 14,
+                    lineHeight: 18,
+                    color: AppColors.uiMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (showBillingChooser) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: () => onBillingCycleChanged('monthly'),
+                  child: Text(
+                    'Monthly',
+                    style: selectedBillingCycle == 'monthly'
+                        ? appBoldStyle(
+                            fontSize: 14.5,
+                            lineHeight: 16,
+                            color: AppColors.uiTitle,
+                          )
+                        : appMediumStyle(
+                            fontSize: 14.5,
+                            lineHeight: 16,
+                            color: const Color(0xFF8A96A6),
                           ),
-                        ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () {
+                    if (selectedBillingCycle == 'monthly') {
+                      onBillingCycleChanged('yearly');
+                    } else {
+                      onBillingCycleChanged('monthly');
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 44,
+                    height: 24,
+                    padding: const EdgeInsets.symmetric(horizontal: 2.5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: selectedBillingCycle == 'yearly'
+                          ? const Color(0xFF2F6BFF)
+                          : const Color(0xFFCBD5E1),
+                    ),
+                    alignment: selectedBillingCycle == 'yearly'
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 2,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => onBillingCycleChanged('yearly'),
+                  child: Text(
+                    'Annual',
+                    style: selectedBillingCycle == 'yearly'
+                        ? appBoldStyle(
+                            fontSize: 14.5,
+                            lineHeight: 16,
+                            color: AppColors.uiTitle,
+                          )
+                        : appMediumStyle(
+                            fontSize: 14.5,
+                            lineHeight: 16,
+                            color: const Color(0xFF8A96A6),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE6F0FF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'SAVE 10%',
+                    style: appBoldStyle(
+                      fontSize: 10,
+                      lineHeight: 12,
+                      color: const Color(0xFF2F6BFF),
+                    ),
+                  ),
+                ),
               ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            billingHint,
-            style: appRegularStyle(
-              fontSize: 14,
-              lineHeight: 18,
-              color: AppColors.uiMuted,
             ),
-          ),
+          ],
           if (loadError.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
