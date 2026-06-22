@@ -109,13 +109,17 @@ class WelcomeScreen extends StatelessWidget {
                 SizedBox(height: 26.h),
                 Obx(() {
                   final loading = controller.isLoading.value;
+                  final preparing = controller.isPreparing.value;
+                  final isDisabled = loading || preparing;
                   return SizedBox(
                     width: double.infinity,
                     height: 52.h,
                     child: TextButton(
-                      onPressed: loading ? null : controller.onGoToDashboard,
+                      onPressed: isDisabled ? null : controller.onGoToDashboard,
                       style: TextButton.styleFrom(
-                        backgroundColor: const Color(0xFF12A6A2),
+                        backgroundColor: isDisabled
+                            ? const Color(0xFF12A6A2).withValues(alpha: 0.5)
+                            : const Color(0xFF12A6A2),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
