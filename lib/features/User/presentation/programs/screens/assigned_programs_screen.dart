@@ -1,8 +1,10 @@
 import 'package:biovue/core/common/styles/global_text_style.dart';
 import 'package:biovue/core/common/widgets/common_appbar.dart';
+import 'package:biovue/features/User/controllers/plan/user_plan_access_controller.dart';
 import 'package:biovue/features/User/presentation/menubar/user_menubar.dart';
 import 'package:biovue/features/User/presentation/programs/controllers/assigned_programs_controller.dart';
 import 'package:biovue/features/User/presentation/programs/models/assigned_program_model.dart';
+import 'package:biovue/features/User/widgets/user_plan_feature_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -25,15 +27,17 @@ class AssignedProgramsScreen extends StatelessWidget {
       ),
       drawer: const UserMenuBar(selectedIndex: 3),
       body: SafeArea(
-        child: RefreshIndicator(
-          color: const Color(0xFF15A7A5),
-          onRefresh: controller.fetchPrograms,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        child: UserPlanFeatureGate(
+          feature: UserPlanFeature.assignedPrograms,
+          child: RefreshIndicator(
+            color: const Color(0xFF15A7A5),
+            onRefresh: controller.fetchPrograms,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Text(
                   'Your Assigned Programs',
                   style: appBoldStyle(
@@ -92,6 +96,7 @@ class AssignedProgramsScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

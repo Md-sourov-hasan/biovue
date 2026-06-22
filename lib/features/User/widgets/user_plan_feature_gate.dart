@@ -34,6 +34,44 @@ class UserPlanFeatureGate extends StatelessWidget {
         return child;
       }
 
+      final String firstLabel;
+      final String secondLabel;
+      final String? alertMessage;
+      final bool isRedAlert;
+
+      final bool isProjectionRelated = feature == UserPlanFeature.projection ||
+          feature == UserPlanFeature.projectionGallery ||
+          feature == UserPlanFeature.insights;
+
+      if (isProjectionRelated) {
+        firstLabel = controller.projectionCreditLabel;
+        secondLabel = controller.expiryLabel;
+        alertMessage = controller.showRedProjectionAlert
+            ? controller.redProjectionAlertMessage
+            : null;
+        isRedAlert = controller.showRedProjectionAlert;
+      } else {
+        if (!controller.hasPlan) {
+          firstLabel = 'Upgrade to unlock premium features';
+          secondLabel = 'Plan required for ${feature.title.toLowerCase()}';
+          alertMessage = 'Buy a plan to unlock ${feature.title.toLowerCase()}';
+          isRedAlert = true;
+        } else if (controller.isPlanExpired.value) {
+          firstLabel = 'Upgrade to unlock premium features';
+          secondLabel = 'Plan expired';
+          alertMessage = 'Plan expired. Buy or renew a plan';
+          isRedAlert = true;
+        } else {
+          firstLabel = 'Upgrade to unlock premium features';
+          secondLabel = controller.expiryLabel;
+          alertMessage = controller.isPlanExpired.value
+              ? 'Plan expired. Buy or renew a plan'
+              : null;
+          isRedAlert = controller.isPlanExpired.value ||
+              controller.isExpiryInWarningWindow;
+        }
+      }
+
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 20),
@@ -90,20 +128,20 @@ class UserPlanFeatureGate extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${controller.projectionCreditLabel} • ${controller.expiryLabel}',
+                  '$firstLabel • $secondLabel',
                   textAlign: TextAlign.center,
                   style: appMediumStyle(
                     fontSize: 12,
                     lineHeight: 18,
-                    color: controller.showRedProjectionAlert
+                    color: isRedAlert
                         ? const Color(0xFFD92D20)
                         : const Color(0xFF5A6779),
                   ),
                 ),
-                if (controller.showRedProjectionAlert) ...[
+                if (alertMessage != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    controller.redProjectionAlertMessage,
+                    alertMessage,
                     textAlign: TextAlign.center,
                     style: appSemiBoldStyle(
                       fontSize: 12,

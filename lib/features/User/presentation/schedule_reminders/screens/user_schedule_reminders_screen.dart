@@ -1,9 +1,11 @@
 import 'package:biovue/core/common/styles/global_text_style.dart';
 import 'package:biovue/core/common/widgets/common_appbar.dart';
+import 'package:biovue/features/User/controllers/plan/user_plan_access_controller.dart';
 import 'package:biovue/features/User/presentation/menubar/user_menubar.dart';
 import 'package:biovue/features/User/presentation/schedule_reminders/controllers/user_schedule_reminders_controller.dart';
 import 'package:biovue/features/User/presentation/schedule_reminders/models/user_checkin_model.dart';
 import 'package:biovue/features/User/presentation/schedule_reminders/models/user_reminder_model.dart';
+import 'package:biovue/features/User/widgets/user_plan_feature_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -26,13 +28,15 @@ class UserScheduleRemindersScreen extends StatelessWidget {
       ),
       drawer: const UserMenuBar(selectedIndex: 6),
       body: SafeArea(
-        child: RefreshIndicator(
-          color: const Color(0xFF15A7A5),
-          onRefresh: controller.fetchData,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-            child: Column(
+        child: UserPlanFeatureGate(
+          feature: UserPlanFeature.scheduleReminders,
+          child: RefreshIndicator(
+            color: const Color(0xFF15A7A5),
+            onRefresh: controller.fetchData,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header Title
@@ -150,6 +154,7 @@ class UserScheduleRemindersScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
