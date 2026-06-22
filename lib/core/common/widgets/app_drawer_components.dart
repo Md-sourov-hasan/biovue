@@ -277,16 +277,7 @@ class AppDrawerStatusCard extends StatelessWidget {
     if (cycleDays <= 0) {
       return 0;
     }
-    if (cycleDays <= 7) {
-      return 2;
-    }
-    if (cycleDays <= 31) {
-      return 7;
-    }
-    if (cycleDays <= 186) {
-      return 30;
-    }
-    return 60;
+    return 3;
   }
 
   int? _tryParseCreditsCount(String value) {

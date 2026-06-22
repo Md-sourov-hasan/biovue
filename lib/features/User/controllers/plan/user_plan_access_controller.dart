@@ -141,16 +141,7 @@ class UserPlanAccessController extends GetxController {
     if (totalDays <= 0) {
       return 0;
     }
-    if (totalDays <= 7) {
-      return 2;
-    }
-    if (totalDays <= 31) {
-      return 7;
-    }
-    if (totalDays <= 186) {
-      return 30;
-    }
-    return 60;
+    return 3;
   }
 
   bool get isExpiryInWarningWindow {
