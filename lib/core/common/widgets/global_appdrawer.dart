@@ -319,8 +319,12 @@ class GlobalAppDrawer extends StatelessWidget {
                         onClose: () => Navigator.of(context).pop(),
                         onUpgradeTap: () {
                           Navigator.of(context).pop();
-                          final String profession = (StorageService.professionType ?? '').trim().toLowerCase();
-                          final bool isSupplier = profession == 'supplement_supplier';
+                          final String profession =
+                              (StorageService.professionType ?? '')
+                                  .trim()
+                                  .toLowerCase();
+                          final bool isSupplier =
+                              profession == 'supplement_supplier';
                           final String targetRoute = isSupplier
                               ? AppRoute.getSupplierSubscriptionBilling()
                               : AppRoute.getTrainerSubscriptionBilling();
@@ -354,11 +358,12 @@ class GlobalAppDrawer extends StatelessWidget {
                             itemBuilder: (context, index) {
                               final item = items[index];
                               final bool isActive = selected == index;
-                              final bool isLocked = professionalAccess != null &&
-                                  item.professionalFeature != null &&
-                                  professionalAccess.isFeatureLocked(
-                                    item.professionalFeature!,
-                                  );
+                              final bool isLocked =
+                                  professionalAccess != null &&
+                                      item.professionalFeature != null &&
+                                      professionalAccess.isFeatureLocked(
+                                        item.professionalFeature!,
+                                      );
                               return AppDrawerNavTile(
                                 label: item.label,
                                 icon: item.icon,

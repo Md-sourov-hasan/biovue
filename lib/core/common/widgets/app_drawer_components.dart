@@ -249,7 +249,7 @@ class AppDrawerStatusCard extends StatelessWidget {
     if (hasExpired) {
       return _DrawerStatusTone.alert;
     }
-    if (credits > 1 && expiryTone != _DrawerStatusTone.alert) {
+    if (credits > 1) {
       return _DrawerStatusTone.success;
     }
     return _DrawerStatusTone.alert;
