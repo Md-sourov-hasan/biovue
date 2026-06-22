@@ -65,8 +65,9 @@ class RoleSelection extends StatelessWidget {
 
                       return Padding(
                         padding: EdgeInsets.only(
-                          bottom:
-                              index == controller.roleOptions.length - 1 ? 0 : 16,
+                          bottom: index == controller.roleOptions.length - 1
+                              ? 0
+                              : 16,
                         ),
                         child: _AccountCard(
                           icon: option.icon,
@@ -92,7 +93,28 @@ class RoleSelection extends StatelessWidget {
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => Get.toNamed(AppRoute.getLoginscreen()),
-                child: const Text('Already registered? Login'),
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: 'Already registered? ',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const TextSpan(
+                        text: 'Login',
+                        style: TextStyle(
+                          color: AppColors.primarybutton,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

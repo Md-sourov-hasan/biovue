@@ -148,7 +148,12 @@ class LoginScreen extends StatelessWidget {
                           TextButton(
                             onPressed: () =>
                                 Get.toNamed(AppRoute.getRoleselection()),
-                            child: const Text('Create an account'),
+                            child: Text(
+                              'Create an account',
+                              style: TextStyle(
+                                color: AppColors.primarybutton,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -304,9 +309,8 @@ class _LoginAsDropdown extends StatelessWidget {
                             color: isSelected
                                 ? AppColors.primarybutton
                                 : AppColors.textPrimary,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                            fontWeight:
+                                isSelected ? FontWeight.w600 : FontWeight.w400,
                           ),
                         ),
                       ),
