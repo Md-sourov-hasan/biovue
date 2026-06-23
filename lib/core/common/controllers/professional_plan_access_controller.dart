@@ -74,6 +74,7 @@ class ProfessionalPlanAccessController extends GetxController {
   final RxInt projectionLimit = 0.obs;
   final RxInt projectionsRemaining = 0.obs;
   final RxBool hasUnlimitedProjectionCredits = false.obs;
+  final RxInt memberLimit = 0.obs;
   final RxSet<ProfessionalPlanFeature> unlockedFeatures =
       <ProfessionalPlanFeature>{}.obs;
 
@@ -334,6 +335,7 @@ class ProfessionalPlanAccessController extends GetxController {
       cycleExpiresAt.value = limitStatus.expiredAt;
       isPlanExpired.value = _hasExpired(limitStatus.expiredAt);
       cycleDaysLeft.value = _calculateDaysLeft(limitStatus.expiredAt);
+      memberLimit.value = limitStatus.memberLimit;
 
       if (hasUnlimitedProjectionCredits.value) {
         projectionsRemaining.value = 9999;
@@ -352,6 +354,8 @@ class ProfessionalPlanAccessController extends GetxController {
       }
       return;
     }
+
+    memberLimit.value = details.memberLimit ?? 0;
 
     final int totalDays = _resolveCycleDays(details);
     cycleTotalDays.value = totalDays;
@@ -495,10 +499,17 @@ class ProfessionalPlanAccessController extends GetxController {
     final DateTime? expiredAt = DateTime.tryParse(
       (root['expired_at'] ?? '').toString().trim(),
     )?.toLocal();
+    final int members = _toInt(
+      root['member_limit'] ??
+          root['member'] ??
+          root['members'] ??
+          root['member_count'],
+    );
 
     return _PlanLimitStatus(
       remaining: remaining < 0 ? 0 : remaining,
       expiredAt: expiredAt,
+      memberLimit: members,
     );
   }
 
@@ -520,6 +531,7 @@ class ProfessionalPlanAccessController extends GetxController {
     projectionLimit.value = 0;
     projectionsRemaining.value = 0;
     hasUnlimitedProjectionCredits.value = false;
+    memberLimit.value = 0;
     unlockedFeatures.assignAll(<ProfessionalPlanFeature>{
       ProfessionalPlanFeature.settings,
       ProfessionalPlanFeature.profile,
@@ -633,10 +645,12 @@ class _PlanLimitStatus {
   const _PlanLimitStatus({
     required this.remaining,
     required this.expiredAt,
+    this.memberLimit = 0,
   });
 
   final int remaining;
   final DateTime? expiredAt;
+  final int memberLimit;
 }
 
 class _ProfessionalPlanCapability {

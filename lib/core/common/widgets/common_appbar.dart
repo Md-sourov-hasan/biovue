@@ -1,5 +1,6 @@
 import 'package:biovue/core/common/widgets/current_user_avatar.dart';
 import 'package:biovue/core/services/storage_service.dart';
+import 'package:biovue/core/common/controllers/professional_plan_access_controller.dart';
 import 'package:biovue/features/User/controllers/dashboard/user_notification_controller.dart';
 import 'package:biovue/routes/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -133,6 +134,10 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             if (showUserActions) ...[
+              if (_isTrainerAccount()) ...[
+                SizedBox(width: 6.sp),
+                _buildMembersBadge(),
+              ],
               SizedBox(width: 6.sp),
               Stack(
                 alignment: Alignment.center,
@@ -331,6 +336,87 @@ class GlobalAppBar extends StatelessWidget implements PreferredSizeWidget {
         Get.toNamed(destination);
       }
     };
+  }
+
+  bool _isProfessionalAccount() {
+    final String profession =
+        (StorageService.professionType ?? '').trim().toLowerCase();
+    return profession == 'trainer_coach' ||
+        profession == 'nutritionist' ||
+        profession == 'supplement_supplier';
+  }
+
+  bool _isTrainerAccount() {
+    final String profession =
+        (StorageService.professionType ?? '').trim().toLowerCase();
+    return profession == 'trainer_coach' ||
+        profession == 'nutritionist';
+  }
+
+  Widget _buildMembersBadge() {
+    final ProfessionalPlanAccessController controller =
+        ProfessionalPlanAccessController.ensureRegistered();
+    return Obx(() {
+      final int count = controller.memberLimit.value;
+      final bool isRed = count <= 3;
+      final Color bgColor = isRed ? const Color(0xFFE00018) : const Color(0xFF1B72E8);
+
+      return Container(
+        height: 38.sp,
+        padding: EdgeInsets.symmetric(horizontal: 10.sp),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(14.sp),
+          border: Border.all(
+            color: const Color(0xFFD8E4EE),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: bgColor.withValues(alpha: 0.15),
+              blurRadius: 10.sp,
+              offset: Offset(0, 3.sp),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.people_alt_rounded,
+              color: Colors.white,
+              size: 16.sp,
+            ),
+            SizedBox(width: 6.sp),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "MEMBERS",
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 8.sp,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    height: 1.1,
+                  ),
+                ),
+                Text(
+                  "$count",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w900,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 
