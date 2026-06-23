@@ -1,5 +1,6 @@
 import 'package:biovue/core/common/widgets/global_appdrawer.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/viewallclients.dart';
+import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/view_all_clients_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/controllers/overview_stats_controller.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/widgets/view_active_clients.dart';
 import 'package:biovue/features/Trainer/presentation/screens/calender/presentation/screens/todays_checkins.dart';
@@ -165,33 +166,58 @@ class Overview extends StatelessWidget {
             );
           }
 
-          final recommendedClients =
-              statsController.highPriorityRecommendedClients.map((client) {
-            final bool canMessage = client.userId > 0;
-            final linkedClient =
-                statsController.connectedClientModelFor(client.userId);
+          final clientsList = statsController.clients.map((client) {
+            final bool canMessage = (client.userId ?? 0) > 0;
+            final clientModel = ClientModel.fromOverview(
+              id: client.userId ?? 0,
+              name: client.userName,
+              goal: client.goal,
+              status: client.status,
+              activity: client.activity,
+              projectionUsed: client.projectionUsed,
+            );
             return OverviewClientItem(
-              name: client.displayName,
               userId: canMessage ? client.userId : null,
-              onMessage: !canMessage
-                  ? null
-                  : () {
-                      TrainerClientActions.openMessage(
-                        userId: client.userId,
-                        name: client.displayName,
-                      );
-                    },
-              onView: () {
-                if (linkedClient != null) {
-                  TrainerClientActions.showClientViewModal(
-                    context,
-                    linkedClient,
-                  );
-                  return;
-                }
-
-                TrainerClientActions.showRecommendedClientViewModal(
-                    context, client);
+              name: client.userName,
+              goal: client.goal,
+              projectionUsed: client.projectionUsed,
+              status: client.status,
+              activity: client.activity,
+              connectedAt: client.connectedAt,
+              onViewDetails: () {
+                TrainerClientActions.showClientViewModal(
+                  context,
+                  clientModel,
+                );
+              },
+              onGiftProjection: () {
+                Get.snackbar(
+                  "Gift Projection",
+                  "Projection gifted to ${client.userName}",
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: Colors.white,
+                  colorText: AppColors.uiTitle,
+                );
+              },
+              onDisconnect: () {
+                Get.defaultDialog(
+                  title: "Disconnect Client",
+                  middleText: "Are you sure you want to disconnect ${client.userName}?",
+                  textConfirm: "Yes, Disconnect",
+                  textCancel: "Cancel",
+                  confirmTextColor: Colors.white,
+                  buttonColor: const Color(0xFFE00018),
+                  onConfirm: () {
+                    Get.back();
+                    Get.snackbar(
+                      "Disconnected",
+                      "Disconnected from ${client.userName}",
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: Colors.white,
+                      colorText: AppColors.uiTitle,
+                    );
+                  },
+                );
               },
             );
           }).toList();
@@ -229,12 +255,12 @@ class Overview extends StatelessWidget {
                   title: "Clients",
                   action: "View All",
                   onTap: () {
-                    Get.toNamed(AppRoute.recommendedClients);
+                    Get.toNamed(AppRoute.viewAllClients);
                   },
                 ),
                 SizedBox(height: 6.sp),
                 Text(
-                  "Top-priority AI recommendations based on fit and follow-up needs",
+                  "Based on recent activity and progress trends",
                   style: getTextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
@@ -243,17 +269,16 @@ class Overview extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 14.sp),
-                if (statsController.isRecommendationsLoading.value &&
-                    recommendedClients.isEmpty)
+                if (statsController.isLoading.value &&
+                    clientsList.isEmpty)
                   const _ShimmerCard(height: 120)
-                else if (statsController
-                        .recommendationsErrorMessage.value.isNotEmpty &&
-                    recommendedClients.isEmpty)
+                else if (statsController.errorMessage.value.isNotEmpty &&
+                    clientsList.isEmpty)
                   Center(
                     child: Column(
                       children: [
                         Text(
-                          statsController.recommendationsErrorMessage.value,
+                          statsController.errorMessage.value,
                           textAlign: TextAlign.center,
                           style: getTextStyle(
                             fontSize: 13,
@@ -264,17 +289,17 @@ class Overview extends StatelessWidget {
                         ),
                         SizedBox(height: 8.sp),
                         TextButton(
-                          onPressed: statsController.fetchRecommendedClients,
+                          onPressed: statsController.refresh,
                           child: const Text('Retry'),
                         ),
                       ],
                     ),
                   )
-                else if (recommendedClients.isEmpty)
+                else if (clientsList.isEmpty)
                   Align(
                     alignment: Alignment.center,
                     child: Text(
-                      "No recommended clients found yet.",
+                      "No clients found.",
                       style: getTextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -284,7 +309,7 @@ class Overview extends StatelessWidget {
                     ),
                   )
                 else
-                  OverviewClientsTable(items: recommendedClients),
+                  OverviewClientsTable(items: clientsList),
                 SizedBox(height: 24.sp),
                 Text(
                   "Today’s Actions",
@@ -295,8 +320,48 @@ class Overview extends StatelessWidget {
                     color: const Color(0xFF0F172A),
                   ),
                 ),
-                SizedBox(height: 14.sp),
-                ...actions.map((item) => OverviewActionCard(item: item)),
+                Obx(() {
+                  final List<OverviewActionItem> list = statsController.todayActions.isEmpty
+                      ? actions
+                      : statsController.todayActions.map((action) {
+                          IconData icon;
+                          String cta;
+                          VoidCallback onTap;
+
+                          final String link = action.link.toLowerCase();
+                          if (link.contains('client')) {
+                            icon = Icons.person_outline;
+                            cta = "GO TO CLIENTS";
+                            onTap = () => Get.to(() => const Viewallclients());
+                          } else if (link.contains('message')) {
+                            icon = Icons.notifications_none;
+                            cta = "GO TO MESSAGES";
+                            onTap = () => Get.to(() => ConversationListScreen());
+                          } else if (link.contains('calendar')) {
+                            icon = Icons.calendar_today_outlined;
+                            cta = "GO TO CALENDER";
+                            onTap = () => Get.to(() => CalenderDashboard());
+                          } else {
+                            icon = Icons.star_border;
+                            cta = "VIEW";
+                            onTap = () {};
+                          }
+
+                          return OverviewActionItem(
+                            title: action.title,
+                            subtitle: action.desc,
+                            cta: cta,
+                            icon: icon,
+                            onTap: onTap,
+                          );
+                        }).toList();
+
+                  return Column(
+                    children: list
+                        .map((item) => OverviewActionCard(item: item))
+                        .toList(),
+                  );
+                }),
                 // SizedBox(height: 20.sp),
                 // OverviewRecentActivityCard(items: activities),
                 // SizedBox(height: 20.sp),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:biovue/features/Trainer/presentation/screens/menubar/utils/trainer_client_actions.dart';
 
 import 'package:biovue/core/common/styles/global_text_style.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
@@ -37,16 +38,28 @@ class OverviewStatItem {
 }
 
 class OverviewClientItem {
-  final String name;
   final int? userId;
-  final VoidCallback? onMessage;
-  final VoidCallback? onView;
+  final String name;
+  final String goal;
+  final String projectionUsed;
+  final String status;
+  final String activity;
+  final String connectedAt;
+  final VoidCallback? onViewDetails;
+  final VoidCallback? onGiftProjection;
+  final VoidCallback? onDisconnect;
 
   const OverviewClientItem({
-    required this.name,
     this.userId,
-    this.onMessage,
-    this.onView,
+    required this.name,
+    required this.goal,
+    required this.projectionUsed,
+    required this.status,
+    required this.activity,
+    required this.connectedAt,
+    this.onViewDetails,
+    this.onGiftProjection,
+    this.onDisconnect,
   });
 }
 
@@ -352,52 +365,8 @@ class OverviewClientsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 12.sp),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14.sp),
-        border: Border.all(color: AppColors.uiBorder),
-      ),
-      child: Column(
-        children: [
-          const OverviewClientsHeaderRow(),
-          Divider(height: 12.sp),
-          ...items.map((item) => OverviewClientRow(item: item)),
-        ],
-      ),
-    );
-  }
-}
-
-class OverviewClientsHeaderRow extends StatelessWidget {
-  const OverviewClientsHeaderRow({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            "USER NAME",
-            style: getTextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              lineHeight: 14,
-              color: AppColors.uiMuted,
-            ).copyWith(letterSpacing: 0.4),
-          ),
-        ),
-        Text(
-          "ACTIONS",
-          style: getTextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            lineHeight: 14,
-            color: AppColors.uiMuted,
-          ).copyWith(letterSpacing: 0.4),
-        ),
-      ],
+    return Column(
+      children: items.map((item) => OverviewClientRow(item: item)).toList(),
     );
   }
 }
@@ -410,44 +379,324 @@ class OverviewClientRow extends StatelessWidget {
     required this.item,
   });
 
+  Color _getStatusColor(String status) {
+    final String clean = status.toLowerCase();
+    if (clean.contains('attention') || clean.contains('need')) {
+      return const Color(0xFFD32F2F);
+    }
+    if (clean.contains('inactive')) {
+      return const Color(0xFF757575);
+    }
+    return const Color(0xFF2E7D32);
+  }
+
+  Color _getStatusBgColor(String status) {
+    final String clean = status.toLowerCase();
+    if (clean.contains('attention') || clean.contains('need')) {
+      return const Color(0xFFFFEBEE);
+    }
+    if (clean.contains('inactive')) {
+      return const Color(0xFFEEEEEE);
+    }
+    return const Color(0xFFE8F5E9);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                item.name,
-                style: getTextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  lineHeight: 18,
-                  color: AppColors.uiRowText,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.sp),
+      padding: EdgeInsets.all(14.sp),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.sp),
+        border: Border.all(color: AppColors.uiBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 8.sp,
+            offset: Offset(0, 4.sp),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Row 1: Status Circle, Name, Connected Date and Actions Menu
+          Row(
+            children: [
+              Icon(
+                Icons.circle_outlined,
+                color: const Color(0xFF18A0A8),
+                size: 16.sp,
               ),
-            ),
-            IconButton(
-              onPressed: item.onMessage,
-              icon: Icon(Icons.chat_bubble_outline, size: 18.sp),
-              color: AppColors.uiActionIcon,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-            SizedBox(width: 8.sp),
-            IconButton(
-              onPressed: item.onView,
-              icon: Icon(Icons.remove_red_eye_outlined, size: 18.sp),
-              color: AppColors.uiActionIcon,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-            ),
-          ],
-        ),
-        Divider(height: 12.sp),
-      ],
+              SizedBox(width: 8.sp),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: getTextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        lineHeight: 18,
+                        color: AppColors.uiTitle,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (item.connectedAt.isNotEmpty) ...[
+                      SizedBox(height: 2.sp),
+                      Text(
+                        item.connectedAt,
+                        style: getTextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w400,
+                          lineHeight: 14,
+                          color: AppColors.uiMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Theme(
+                data: Theme.of(context).copyWith(
+                  cardColor: Colors.white,
+                ),
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: AppColors.uiMuted,
+                    size: 18.sp,
+                  ),
+                  padding: EdgeInsets.zero,
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  offset: Offset(0, 30.sp),
+                  elevation: 6,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.sp),
+                    side: const BorderSide(color: Color(0xFFE0E0E0), width: 1),
+                  ),
+                  onSelected: (value) {
+                    if (value == 'view_details' && item.onViewDetails != null) {
+                      item.onViewDetails!();
+                    } else if (value == 'gift_projection' && item.onGiftProjection != null) {
+                      item.onGiftProjection!();
+                    } else if (value == 'disconnect' && item.onDisconnect != null) {
+                      item.onDisconnect!();
+                    }
+                  },
+                  itemBuilder: (BuildContext context) => [
+                    PopupMenuItem<String>(
+                      value: 'view_details',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.visibility_outlined,
+                            color: const Color(0xFF18A0A8),
+                            size: 16.sp,
+                          ),
+                          SizedBox(width: 8.sp),
+                          Text(
+                            "View Details",
+                            style: getTextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.uiTitle,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'gift_projection',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.card_giftcard_outlined,
+                            color: const Color(0xFF18A0A8),
+                            size: 16.sp,
+                          ),
+                          SizedBox(width: 8.sp),
+                          Text(
+                            "Gift Projection",
+                            style: getTextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.uiTitle,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'disconnect',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.person_remove_outlined,
+                            color: const Color(0xFFE00018),
+                            size: 16.sp,
+                          ),
+                          SizedBox(width: 8.sp),
+                          Text(
+                            "Disconnect",
+                            style: getTextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFE00018),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Divider(height: 16.sp, color: AppColors.uiBorder),
+          // Row 2: Goal, Projection, Status
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Goal Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "GOAL",
+                      style: getTextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.uiMuted,
+                      ).copyWith(letterSpacing: 0.5),
+                    ),
+                    SizedBox(height: 4.sp),
+                    Text(
+                      item.goal,
+                      style: getTextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.uiBody,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              // Projection Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "PROJECTION",
+                      style: getTextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.uiMuted,
+                      ).copyWith(letterSpacing: 0.5),
+                    ),
+                    SizedBox(height: 4.sp),
+                    Text(
+                      item.projectionUsed,
+                      style: getTextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.uiBody,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              // Status Info
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "STATUS",
+                    style: getTextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.uiMuted,
+                    ).copyWith(letterSpacing: 0.5),
+                  ),
+                  SizedBox(height: 4.sp),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6.sp, vertical: 2.sp),
+                    decoration: BoxDecoration(
+                      color: _getStatusBgColor(item.status),
+                      borderRadius: BorderRadius.circular(8.sp),
+                    ),
+                    child: Text(
+                      item.status,
+                      style: getTextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: _getStatusColor(item.status),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: 12.sp),
+          // Row 3: Last Activity Log Info & Message Icon on Bottom Right
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.history_toggle_off_rounded,
+                      size: 12.sp,
+                      color: AppColors.uiMuted,
+                    ),
+                    SizedBox(width: 4.sp),
+                    Expanded(
+                      child: Text(
+                        item.activity,
+                        style: getTextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.uiMuted,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (item.userId != null)
+                IconButton(
+                  onPressed: () {
+                    TrainerClientActions.openMessage(
+                      userId: item.userId!,
+                      name: item.name,
+                    );
+                  },
+                  icon: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: const Color(0xFF18A0A8),
+                    size: 18.sp,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

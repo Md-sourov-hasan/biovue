@@ -13,6 +13,7 @@ class TrainerOverviewClient {
   final String projectionUsed;
   final String status;
   final String activity;
+  final String connectedAt;
   final int? userId;
 
   const TrainerOverviewClient({
@@ -21,7 +22,20 @@ class TrainerOverviewClient {
     required this.projectionUsed,
     required this.status,
     required this.activity,
+    required this.connectedAt,
     required this.userId,
+  });
+}
+
+class TrainerTodayAction {
+  final String title;
+  final String desc;
+  final String link;
+
+  const TrainerTodayAction({
+    required this.title,
+    required this.desc,
+    required this.link,
   });
 }
 
@@ -35,6 +49,7 @@ class OverviewStatsController extends GetxController {
   final RxInt pendingMessagesCount = 0.obs;
   final RxInt todaysCheckinsCount = 0.obs;
   final RxList<TrainerOverviewClient> clients = <TrainerOverviewClient>[].obs;
+  final RxList<TrainerTodayAction> todayActions = <TrainerTodayAction>[].obs;
   final RxList<TrainerRecommendedClient> recommendedClients =
       <TrainerRecommendedClient>[].obs;
   final RxBool isLoading = false.obs;
@@ -112,11 +127,28 @@ class OverviewStatsController extends GetxController {
               projectionUsed: (client['projection_used'] ?? '').toString(),
               status: (client['status'] ?? '').toString(),
               activity: (client['activity'] ?? '').toString(),
+              connectedAt: (client['connected_at'] ?? '').toString(),
               userId: _toInt(client['user_id']),
             ),
           )
           .toList();
       clients.assignAll(mappedClients);
+
+      final List<dynamic> rawActions = payload['today_actions'] is List
+          ? payload['today_actions'] as List
+          : <dynamic>[];
+      final List<TrainerTodayAction> mappedActions = rawActions
+          .map(_asStringMap)
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (action) => TrainerTodayAction(
+              title: (action['title'] ?? '').toString(),
+              desc: (action['desc'] ?? action['description'] ?? '').toString(),
+              link: (action['link'] ?? '').toString(),
+            ),
+          )
+          .toList();
+      todayActions.assignAll(mappedActions);
     } catch (e) {
       errorMessage.value = 'Failed to load overview: $e';
     } finally {
