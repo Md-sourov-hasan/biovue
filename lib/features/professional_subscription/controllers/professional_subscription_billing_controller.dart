@@ -776,7 +776,7 @@ class ProfessionalSubscriptionBillingController extends GetxController {
       case 'yearly':
         return 'annual';
       case 'half_annual':
-        return 'half_annual';
+        return 'monthly';
       default:
         return 'monthly';
     }

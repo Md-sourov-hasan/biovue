@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:biovue/core/apiendpoind/api_endpoints.dart';
 import 'package:biovue/core/common/widgets/contact_sales_dialog.dart';
+import 'package:biovue/core/core.dart';
 import 'package:biovue/core/services/app_flow_service.dart';
 import 'package:biovue/core/services/network_caller.dart';
 import 'package:biovue/core/services/storage_service.dart';
@@ -470,6 +473,8 @@ class SubscriptionController extends GetxController {
         token: authToken,
         timeoutSeconds: 90,
       );
+      AppLoggerHelper.debug(
+          "payemnt process ; ${jsonEncode(response.responseData)}");
 
       if (!response.isSuccess) {
         EasyLoading.showError(
