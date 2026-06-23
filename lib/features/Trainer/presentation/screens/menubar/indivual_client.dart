@@ -16,6 +16,7 @@ import 'package:biovue/features/Landingpage/home/controllers/viewallclients_cont
 import 'package:biovue/features/Trainer/presentation/screens/menubar/controllers/indivual_client_controller.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/controllers/individual_progress_controller.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/dashboard_metrics_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/menubar/utils/trainer_client_actions.dart';
 import 'package:biovue/features/Trainer/presentation/screens/indivisual_progress/widgets/Indivisual/coach_actions_widgets.dart';
 import 'package:biovue/features/Trainer/presentation/screens/indivisual_progress/presentation/screens/progress_trend_detail_base.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_set_details_model.dart';
@@ -189,6 +190,40 @@ class IndivualClient extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  InkWell(
+                    onTap: () {
+                      if (client.id <= 0) return;
+                      TrainerClientActions.openMessage(
+                        userId: client.id,
+                        name: client.name,
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(8.sp),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 14.sp, vertical: 7.sp),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF18A0A8),
+                        borderRadius: BorderRadius.circular(8.sp),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.chat_bubble_outline_rounded,
+                              size: 14.sp, color: Colors.white),
+                          SizedBox(width: 6.sp),
+                          Text(
+                            "Message Client",
+                            style: getTextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              lineHeight: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
               SizedBox(height: 16.sp),
