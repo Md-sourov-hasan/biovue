@@ -84,7 +84,7 @@ class Viewallclients extends StatelessWidget {
                         mappedClients,
                         controller,
                       ),
-                      onViewTap: (client) => _showClientView(context, client),
+                      onViewTap: (client) => TrainerClientActions.openClientDetails(client),
                     ),
                   // SizedBox(height: 20.sp),
                   // SizedBox(

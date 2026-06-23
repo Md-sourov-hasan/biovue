@@ -9,6 +9,7 @@ import 'package:biovue/core/common/widgets/shimmer.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/controllers/overview_stats_controller.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/view_all_clients_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/menubar/utils/trainer_client_actions.dart';
 import 'package:biovue/routes/app_routes.dart';
 
 class ViewActiveClients extends StatelessWidget {
@@ -102,7 +103,7 @@ class ViewActiveClients extends StatelessWidget {
                   else
                     _ClientsTable(
                       items: items,
-                      onViewTap: (client) => _showClientView(context, client),
+                      onViewTap: (client) => TrainerClientActions.openClientDetails(client),
                     ),
                 ],
               ),

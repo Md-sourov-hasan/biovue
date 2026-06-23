@@ -12,6 +12,8 @@ import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/Landingpage/home/controllers/viewallclients_controller.dart';
 import 'package:biovue/routes/app_routes.dart';
 
+import 'package:biovue/features/Trainer/presentation/screens/menubar/utils/trainer_client_actions.dart';
+
 class Clinets extends StatelessWidget {
   const Clinets({super.key});
 
@@ -52,7 +54,7 @@ class Clinets extends StatelessWidget {
               SizedBox(height: 16.sp),
               _ClientsTable(
                 items: controller.clients,
-                onViewTap: (client) => _showClientView(context, client),
+                onViewTap: (client) => TrainerClientActions.openClientDetails(client),
               ),
             ],
           ),

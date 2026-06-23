@@ -185,10 +185,7 @@ class Overview extends StatelessWidget {
               activity: client.activity,
               connectedAt: client.connectedAt,
               onViewDetails: () {
-                TrainerClientActions.showClientViewModal(
-                  context,
-                  clientModel,
-                );
+                TrainerClientActions.openClientDetails(clientModel);
               },
               onGiftProjection: () {
                 Get.snackbar(
