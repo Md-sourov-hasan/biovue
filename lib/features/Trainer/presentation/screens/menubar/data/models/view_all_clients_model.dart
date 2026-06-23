@@ -137,6 +137,7 @@ class ClientModel {
     required String status,
     required String activity,
     required String projectionUsed,
+    String? connectionLabel,
   }) {
     final String normalizedStatus = _normalizeStatus(status);
     final bool needsAttention = normalizedStatus == 'Need Attention';
@@ -147,6 +148,7 @@ class ClientModel {
       status: normalizedStatus,
       activity: activity,
       needsAttention: needsAttention,
+      connectionLabel: connectionLabel ?? 'Connected client',
       projectionUsage: SummaryCardData(
         title: 'Projection Usage',
         value: projectionUsed,

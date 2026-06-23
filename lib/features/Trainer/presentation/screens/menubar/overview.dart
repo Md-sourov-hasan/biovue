@@ -84,25 +84,25 @@ class Overview extends StatelessWidget {
           ),
         ];
 
-    final activities = const [
-      OverviewActivityItem(
-        text: "Alex logged Sleep data",
-        time: "10 mins",
-        isHighlight: true,
-      ),
-      OverviewActivityItem(
-        text: "Maria completed weekly goal",
-        time: "45 mins ago",
-      ),
-      OverviewActivityItem(
-        text: "You updated goals for John",
-        time: "2 hours ago",
-      ),
-      OverviewActivityItem(
-        text: "Sarah posted a progress photo",
-        time: "4 hours ago",
-      ),
-    ];
+    // final activities = const [
+    //   OverviewActivityItem(
+    //     text: "Alex logged Sleep data",
+    //     time: "10 mins",
+    //     isHighlight: true,
+    //   ),
+    //   OverviewActivityItem(
+    //     text: "Maria completed weekly goal",
+    //     time: "45 mins ago",
+    //   ),
+    //   OverviewActivityItem(
+    //     text: "You updated goals for John",
+    //     time: "2 hours ago",
+    //   ),
+    //   OverviewActivityItem(
+    //     text: "Sarah posted a progress photo",
+    //     time: "4 hours ago",
+    //   ),
+    // ];
 
     return Scaffold(
       backgroundColor: AppColors.backgroundMint,
