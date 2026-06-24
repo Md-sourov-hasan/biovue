@@ -14,6 +14,7 @@ import 'package:biovue/core/common/styles/global_text_style.dart';
 import 'package:biovue/core/common/widgets/common_appbar.dart';
 import 'package:biovue/core/common/widgets/professional_plan_feature_gate.dart';
 import 'package:biovue/core/common/widgets/shimmer.dart';
+import 'package:biovue/core/common/widgets/gift_projection_dialog.dart';
 import 'package:biovue/core/common/controllers/professional_plan_access_controller.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/features/Landingpage/home/presentation/widgets/landingpage_widgets/overview_widgets.dart';
@@ -188,13 +189,21 @@ class Overview extends StatelessWidget {
                 TrainerClientActions.openClientDetails(clientModel);
               },
               onGiftProjection: () {
-                Get.snackbar(
-                  "Gift Projection",
-                  "Projection gifted to ${client.userName}",
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: Colors.white,
-                  colorText: AppColors.uiTitle,
-                );
+                if (client.userId != null) {
+                  showGiftProjectionDialog(
+                    context: context,
+                    userId: client.userId!,
+                    clientName: client.userName,
+                  );
+                } else {
+                  Get.snackbar(
+                    "Error",
+                    "Unable to gift projection (Invalid client ID)",
+                    snackPosition: SnackPosition.BOTTOM,
+                    backgroundColor: Colors.white,
+                    colorText: AppColors.uiTitle,
+                  );
+                }
               },
               onDisconnect: () {
                 Get.defaultDialog(

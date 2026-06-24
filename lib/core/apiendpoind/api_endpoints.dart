@@ -191,6 +191,7 @@ class ApiEndpoints {
   static const String trainerDashboard = '$baseUrl/trainer-overview';
   static const String trainerNotes = '$baseUrl/trainer-notes';
   static String getTrainerNotes(String id) => '$baseUrl/trainer-notes/$id';
+  static const String giftCredit = '$baseUrl/gift-credit';
 
   // Insights
   static const String insights = '$baseUrl/insights';

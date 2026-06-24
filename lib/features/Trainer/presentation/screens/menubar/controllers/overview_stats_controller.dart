@@ -5,6 +5,7 @@ import 'package:biovue/core/models/user_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/trainer_recommended_client_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/view_all_clients_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/message/controllers/messaging_controller.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 
 class TrainerOverviewClient {
@@ -367,6 +368,51 @@ class OverviewStatsController extends GetxController {
     final String tokenType = (StorageService.tokenType ?? 'Bearer').trim();
     if (tokenType.isEmpty) return 'Bearer $token';
     return '${tokenType[0].toUpperCase()}${tokenType.substring(1)} $token';
+  }
+
+  Future<bool> giftCredit({
+    required int receiverId,
+    required int amount,
+  }) async {
+    final String? token = _authorizationToken;
+    if (token == null) {
+      EasyLoading.showError('Session expired. Please log in again.');
+      return false;
+    }
+
+    EasyLoading.show(status: 'Gifting projection...');
+    try {
+      final response = await _networkCaller.postRequest(
+        ApiEndpoints.giftCredit,
+        body: <String, dynamic>{
+          'receiver_ids': [receiverId],
+          'amount': amount,
+        },
+        token: token,
+      );
+
+      EasyLoading.dismiss();
+
+      if (!response.isSuccess) {
+        EasyLoading.showError(
+          response.errorMessage.isNotEmpty
+              ? response.errorMessage
+              : 'Failed to gift projection.',
+        );
+        return false;
+      }
+
+      final Map<String, dynamic>? data = _asStringMap(response.responseData);
+      final String message = data?['message'] ?? 'Successfully gifted projection.';
+      EasyLoading.showSuccess(message);
+
+      await refresh();
+      return true;
+    } catch (e) {
+      EasyLoading.dismiss();
+      EasyLoading.showError('Error: $e');
+      return false;
+    }
   }
 
   @override
