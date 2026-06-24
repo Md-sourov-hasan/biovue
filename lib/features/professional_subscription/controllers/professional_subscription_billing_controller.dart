@@ -80,6 +80,16 @@ class ProfessionalSubscriptionPlan {
     return '\$${_normalizePrice(price)}';
   }
 
+  String getDisplayPriceForCycle(String cycle) {
+    if (isCustom) return 'Custom';
+    if (cycle == 'yearly' && (normalizedBillingCycle == 'monthly' || normalizedBillingCycle == 'half_annual')) {
+      final double monthlyPrice = double.tryParse(price) ?? 0.0;
+      final double yearlyPrice = monthlyPrice * 12 * 0.90;
+      return '\$${_normalizePrice(yearlyPrice.toString())}';
+    }
+    return displayPrice;
+  }
+
   String get displayPeriod {
     if (isCustom) return '';
     switch (normalizedBillingCycle) {
@@ -94,6 +104,14 @@ class ProfessionalSubscriptionPlan {
       default:
         return normalizedBillingCycle.isEmpty ? '' : '/$normalizedBillingCycle';
     }
+  }
+
+  String getDisplayPeriodForCycle(String cycle) {
+    if (isCustom) return '';
+    if (cycle == 'yearly' && (normalizedBillingCycle == 'monthly' || normalizedBillingCycle == 'half_annual')) {
+      return '/Year';
+    }
+    return displayPeriod;
   }
 
   String get subtitle {
@@ -218,6 +236,7 @@ class ProfessionalSubscriptionBillingController extends GetxController {
   final RxnInt processingPlanId = RxnInt();
   final RxBool isCancellingPlan = false.obs;
   final RxBool isLoadingPaymentHistory = false.obs;
+  final RxString selectedBillingCycle = 'monthly'.obs;
 
   bool _didChangeSubscription = false;
 
@@ -242,14 +261,34 @@ class ProfessionalSubscriptionBillingController extends GetxController {
   String get billingHint =>
       'Support listing stays month-to-month. Supplement Shops unlock business tools, and Tier 1-3 plans unlock the full professional workspace with projections.';
 
-  List<ProfessionalSubscriptionPlan> get visiblePlans => professionalPlans
-      .where(_isPlanVisibleForCurrentRole)
-      .toList(growable: false);
+  List<String> get billingCycles => const <String>['monthly', 'yearly'];
 
-  String get emptyPlansTitle => 'No professional plans available yet.';
+  bool get showBillingChooser => true;
+
+  String get selectedBillingCycleLabel =>
+      displayBillingChipLabel(selectedBillingCycle.value);
+
+  List<ProfessionalSubscriptionPlan> get visiblePlans {
+    final String currentBilling = selectedBillingCycle.value;
+    return professionalPlans.where((ProfessionalSubscriptionPlan plan) {
+      if (!_isPlanVisibleForCurrentRole(plan)) return false;
+      if (currentBilling == 'monthly') {
+        return plan.normalizedBillingCycle == 'monthly' ||
+            plan.normalizedBillingCycle == 'half_annual' ||
+            plan.isCustom;
+      }
+      return plan.normalizedBillingCycle == currentBilling ||
+          plan.isCustom ||
+          (plan.normalizedBillingCycle == 'monthly' && !plan.isFree && !plan.isCustom) ||
+          (plan.normalizedBillingCycle == 'half_annual' && !plan.isFree && !plan.isCustom);
+    }).toList(growable: false);
+  }
+
+  String get emptyPlansTitle =>
+      'No ${selectedBillingCycleLabel.toLowerCase()} plans available yet.';
 
   String get emptyPlansSubtitle =>
-      'We could not find any active professional subscriptions right now.';
+      'We could not find any active professional ${selectedBillingCycleLabel.toLowerCase()} subscriptions right now.';
 
   ProfessionalSubscriptionPlan? get selectedPlan {
     final int? id = selectedPlanId.value;
@@ -267,6 +306,11 @@ class ProfessionalSubscriptionBillingController extends GetxController {
     final ProfessionalSubscriptionPlan? plan = currentPlan.value;
     if (plan == null) {
       return 'No Active Subscription';
+    }
+
+    final int duration = StorageService.planDuration;
+    if ((plan.normalizedBillingCycle == 'monthly' || plan.normalizedBillingCycle == 'half_annual') && duration == 365) {
+      return 'Annual Billing';
     }
 
     switch (plan.normalizedBillingCycle) {
@@ -318,6 +362,15 @@ class ProfessionalSubscriptionBillingController extends GetxController {
 
   bool get canCancelSubscription => currentPlan.value != null;
 
+  bool get isSelectedPlanActive {
+    final ProfessionalSubscriptionPlan? plan = selectedPlan;
+    if (plan == null) return false;
+    if (plan.id != currentPlanId.value) return false;
+    final int currentDuration = StorageService.planDuration;
+    final String currentActiveCycle = (currentDuration == 365) ? 'yearly' : 'monthly';
+    return currentActiveCycle == selectedBillingCycle.value;
+  }
+
   String get confirmButtonLabel {
     final ProfessionalSubscriptionPlan? plan = selectedPlan;
     if (processingPlanId.value != null) {
@@ -326,8 +379,8 @@ class ProfessionalSubscriptionBillingController extends GetxController {
     if (plan == null) {
       return 'Choose a Plan';
     }
-    if (plan.id == currentPlanId.value) {
-      return '${plan.name} Selected';
+    if (isSelectedPlanActive) {
+      return 'Current Plan Selected';
     }
     if (plan.isCustom) {
       return 'Contact Sales';
@@ -368,11 +421,58 @@ class ProfessionalSubscriptionBillingController extends GetxController {
       await _fetchProfessionalPlans();
       await _fetchCurrentPlan();
       _applyFallbackCurrentPlanFromList();
+      _ensureValidBillingSelection();
       _ensureSelectedPlan();
     } catch (e) {
       loadError.value = _normalizeErrorMessage(e);
     } finally {
       isInitialLoading.value = false;
+    }
+  }
+
+  void setBillingCycle(String cycle) {
+    final String normalized = cycle.trim().toLowerCase();
+    if (!billingCycles.contains(normalized)) return;
+    selectedBillingCycle.value = normalized;
+
+    final ProfessionalSubscriptionPlan? plan = selectedPlan;
+    if (plan == null) {
+      _ensureSelectedPlan();
+      return;
+    }
+    if (!plan.isCustom && plan.normalizedBillingCycle != normalized) {
+      _ensureSelectedPlan();
+    }
+  }
+
+  String displayBillingChipLabel(String cycle) {
+    switch (cycle) {
+      case 'yearly':
+        return 'Annual';
+      case 'monthly':
+        return 'Monthly';
+      default:
+        if (cycle.isEmpty) return '';
+        return '${cycle[0].toUpperCase()}${cycle.substring(1)}';
+    }
+  }
+
+  void _ensureValidBillingSelection() {
+    final List<String> available = billingCycles;
+    if (available.isNotEmpty &&
+        !available.contains(selectedBillingCycle.value)) {
+      selectedBillingCycle.value = available.first;
+    }
+
+    final ProfessionalSubscriptionPlan? plan = currentPlan.value;
+    if (plan != null && !plan.isCustom) {
+      final int duration = StorageService.planDuration;
+      final String activeBillingCycle = (duration == 365) ? 'yearly' : 'monthly';
+      if (available.contains(activeBillingCycle)) {
+        selectedBillingCycle.value = activeBillingCycle;
+      } else if (available.contains(plan.normalizedBillingCycle)) {
+        selectedBillingCycle.value = plan.normalizedBillingCycle;
+      }
     }
   }
 
@@ -392,7 +492,11 @@ class ProfessionalSubscriptionBillingController extends GetxController {
       return;
     }
 
-    if (plan.id == currentPlanId.value) {
+    final int currentDuration = StorageService.planDuration;
+    final String currentActiveCycle = (currentDuration == 365) ? 'yearly' : 'monthly';
+    final bool isBillingCycleChanged = currentActiveCycle != selectedBillingCycle.value;
+
+    if (plan.id == currentPlanId.value && !isBillingCycleChanged) {
       EasyLoading.showInfo(
         '${plan.name} is already your active plan.',
         duration: const Duration(seconds: 2),
@@ -419,7 +523,7 @@ class ProfessionalSubscriptionBillingController extends GetxController {
         ApiEndpoints.subscribe,
         body: <String, dynamic>{
           'plan_id': plan.id,
-          'billing': _resolveBillingForApi(plan.normalizedBillingCycle),
+          'billing': _resolveBillingForApi(selectedBillingCycle.value),
         },
         token: authToken,
         timeoutSeconds: 90,
@@ -700,6 +804,7 @@ class ProfessionalSubscriptionBillingController extends GetxController {
     currentPlanId.value = plan.id;
     currentPlan.value = plan;
     _didChangeSubscription = true;
+    _ensureValidBillingSelection();
     _ensureSelectedPlan();
 
     try {

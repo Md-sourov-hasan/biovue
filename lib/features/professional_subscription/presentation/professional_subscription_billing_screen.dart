@@ -76,11 +76,11 @@ class ProfessionalSubscriptionBillingScreen extends StatelessWidget {
               onCancelSubscription: controller.cancelSubscription,
               onViewHistory: controller.openPaymentHistory,
               billingCycleHeadline: controller.sectionTitle,
-              showBillingChooser: false,
-              billingCycles: const <String>[],
-              selectedBillingCycle: '',
-              onBillingCycleChanged: (_) {},
-              displayBillingChipLabel: (String cycle) => cycle,
+              showBillingChooser: controller.showBillingChooser,
+              billingCycles: controller.billingCycles,
+              selectedBillingCycle: controller.selectedBillingCycle.value,
+              onBillingCycleChanged: controller.setBillingCycle,
+              displayBillingChipLabel: controller.displayBillingChipLabel,
               billingHint: controller.billingHint,
               emptyPlansTitle: controller.emptyPlansTitle,
               emptyPlansSubtitle: controller.emptyPlansSubtitle,
@@ -92,6 +92,7 @@ class ProfessionalSubscriptionBillingScreen extends StatelessWidget {
                         plan: plan,
                         isSelected: controller.isPlanHighlighted(plan.id),
                         isCurrentPlan: controller.currentPlanId.value == plan.id,
+                        selectedCycle: controller.selectedBillingCycle.value,
                         onTap: () => controller.selectPlan(plan.id),
                       ),
                     ),
@@ -101,7 +102,7 @@ class ProfessionalSubscriptionBillingScreen extends StatelessWidget {
               onConfirm: controller.confirmChanges,
               confirmFillColor: controller.selectedPlan == null
                   ? const Color(0xFF95A3B8)
-                  : controller.selectedPlan?.id == controller.currentPlanId.value
+                  : controller.isSelectedPlanActive
                       ? const Color(0xFF95A3B8)
                       : const Color(0xFF18A8AA),
               isProcessingSelection: controller.isProcessingSelection,
@@ -118,12 +119,14 @@ class _ProfessionalSubscriptionPlanTile extends StatelessWidget {
     required this.plan,
     required this.isSelected,
     required this.isCurrentPlan,
+    required this.selectedCycle,
     required this.onTap,
   });
 
   final ProfessionalSubscriptionPlan plan;
   final bool isSelected;
   final bool isCurrentPlan;
+  final String selectedCycle;
   final VoidCallback onTap;
 
   _ProfessionalPlanVisuals _visualsForPlan() {
@@ -290,16 +293,16 @@ class _ProfessionalSubscriptionPlanTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
                     Text(
-                      plan.displayPrice,
+                      plan.getDisplayPriceForCycle(selectedCycle),
                       style: appBoldStyle(
                         fontSize: 20,
                         lineHeight: 24,
                         color: AppColors.uiTitle,
                       ),
                     ),
-                    if (plan.displayPeriod.isNotEmpty)
+                    if (plan.getDisplayPeriodForCycle(selectedCycle).isNotEmpty)
                       Text(
-                        plan.displayPeriod,
+                        plan.getDisplayPeriodForCycle(selectedCycle),
                         style: appRegularStyle(
                           fontSize: 12,
                           lineHeight: 14,
