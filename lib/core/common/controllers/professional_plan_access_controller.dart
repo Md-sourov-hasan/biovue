@@ -341,16 +341,10 @@ class ProfessionalPlanAccessController extends GetxController {
         projectionsRemaining.value = 9999;
       } else {
         final int remaining = limitStatus.remaining;
-        final int effectiveLimit =
-            projectionLimit.value > 0 ? projectionLimit.value : remaining;
-        if (projectionLimit.value <= 0 && remaining > 0) {
+        if (projectionLimit.value < remaining) {
           projectionLimit.value = remaining;
         }
-        projectionsRemaining.value = isPlanExpired.value
-            ? 0
-            : remaining
-                .clamp(0, effectiveLimit <= 0 ? remaining : effectiveLimit)
-                .toInt();
+        projectionsRemaining.value = isPlanExpired.value ? 0 : remaining;
       }
       return;
     }

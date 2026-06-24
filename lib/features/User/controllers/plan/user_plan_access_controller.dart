@@ -377,15 +377,14 @@ class UserPlanAccessController extends GetxController {
       isPlanExpired.value = _hasExpired(expiresAt);
       cycleDaysLeft.value = _calculateDaysLeft(expiresAt);
 
-      final int effectiveCap =
-          projectionCap > 0 ? projectionCap : limitStatus.projectionLimit;
-      final int remaining = limitStatus.projectionLimit
-          .clamp(0, effectiveCap <= 0 ? 0 : effectiveCap)
-          .toInt();
+      final int remaining = limitStatus.projectionLimit;
+      if (projectionLimit.value < remaining) {
+        projectionLimit.value = remaining;
+      }
 
       projectionsRemaining.value = isPlanExpired.value ? 0 : remaining;
-      projectionsUsed.value = effectiveCap > 0
-          ? math.max(effectiveCap - projectionsRemaining.value, 0)
+      projectionsUsed.value = projectionLimit.value > 0
+          ? math.max(projectionLimit.value - projectionsRemaining.value, 0)
           : 0;
       return;
     }
