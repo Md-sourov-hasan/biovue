@@ -63,6 +63,7 @@ class CalenderDashboard extends StatelessWidget {
                   CalendarActionButton(
                     label: 'Schedule Check-in',
                     onTap: () => Get.to(() => const SheduleCheckinScreen()),
+                    isPrimary: true,
                   ),
                 ],
               ),

@@ -8,12 +8,14 @@ class CalendarActionButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final IconData icon;
+  final bool isPrimary;
 
   const CalendarActionButton({
     super.key,
     required this.label,
     required this.onTap,
     this.icon = Icons.add,
+    this.isPrimary = false,
   });
 
   @override
@@ -24,14 +26,18 @@ class CalendarActionButton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 10.sp),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isPrimary ? AppColors.primarybutton : Colors.white,
           borderRadius: BorderRadius.circular(12.sp),
-          border: Border.all(color: AppColors.uiBorder),
+          border: isPrimary ? null : Border.all(color: AppColors.uiBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16.sp, color: AppColors.primarybutton),
+            Icon(
+              icon,
+              size: 16.sp,
+              color: isPrimary ? Colors.white : AppColors.primarybutton,
+            ),
             SizedBox(width: 6.sp),
             Text(
               label,
@@ -39,7 +45,7 @@ class CalendarActionButton extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 lineHeight: 16,
-                color: AppColors.uiBody,
+                color: isPrimary ? Colors.white : AppColors.uiBody,
               ),
             ),
           ],
