@@ -22,6 +22,7 @@ import 'package:biovue/routes/app_routes.dart';
 
 import '../calender/presentation/screens/calender_dashboard.dart';
 import '../message/presentation/screens/conversation_list.dart';
+import '../message/presentation/screens/send_motivation.dart';
 
 class Overview extends StatelessWidget {
   const Overview({super.key});
@@ -64,7 +65,7 @@ class Overview extends StatelessWidget {
           OverviewStatItem(
             value: statsController.attentionClientsCount.value.toString(),
             title: "Clients Needing Attention",
-            subtitle: "Off-track or low activity",
+            subtitle: "Clients needing attention",
             icon: Icons.error_outline,
             onTap: () =>
                 Get.to(() => const ViewActiveClients(showNeedsAttention: true)),
@@ -85,26 +86,6 @@ class Overview extends StatelessWidget {
           ),
         ];
 
-    // final activities = const [
-    //   OverviewActivityItem(
-    //     text: "Alex logged Sleep data",
-    //     time: "10 mins",
-    //     isHighlight: true,
-    //   ),
-    //   OverviewActivityItem(
-    //     text: "Maria completed weekly goal",
-    //     time: "45 mins ago",
-    //   ),
-    //   OverviewActivityItem(
-    //     text: "You updated goals for John",
-    //     time: "2 hours ago",
-    //   ),
-    //   OverviewActivityItem(
-    //     text: "Sarah posted a progress photo",
-    //     time: "4 hours ago",
-    //   ),
-    // ];
-
     return Scaffold(
       backgroundColor: AppColors.backgroundMint,
       appBar: const GlobalAppBar(
@@ -119,262 +100,268 @@ class Overview extends StatelessWidget {
         child: RefreshIndicator(
           onRefresh: statsController.refresh,
           child: Obx(() {
-          if (statsController.isLoading.value &&
-              statsController.clients.isEmpty) {
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
-              children: [
-                const OverviewSectionHeader(
-                  title: "Overview",
-                  subtitle: "Your coaching activity at a glance",
-                ),
-                SizedBox(height: 16.sp),
-                const _OverviewLoadingShimmer(),
-              ],
-            );
-          }
-
-          if (statsController.errorMessage.value.isNotEmpty &&
-              statsController.clients.isEmpty) {
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
-              children: [
-                const OverviewSectionHeader(
-                  title: "Overview",
-                  subtitle: "Your coaching activity at a glance",
-                ),
-                SizedBox(height: 24.sp),
-                Text(
-                  statsController.errorMessage.value,
-                  textAlign: TextAlign.center,
-                  style: getTextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    lineHeight: 18,
-                    color: const Color(0xFF7C8A9A),
+            if (statsController.isLoading.value &&
+                statsController.clients.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
+                children: [
+                  const OverviewSectionHeader(
+                    title: "Overview",
+                    subtitle: "Your coaching activity at a glance",
                   ),
-                ),
-                SizedBox(height: 12.sp),
-                Center(
-                  child: TextButton(
-                    onPressed: statsController.refresh,
-                    child: const Text('Retry'),
-                  ),
-                ),
-              ],
-            );
-          }
+                  SizedBox(height: 16.sp),
+                  const _OverviewLoadingShimmer(),
+                ],
+              );
+            }
 
-          final clientsList = statsController.clients.map((client) {
-            final bool canMessage = (client.userId ?? 0) > 0;
-            final clientModel = ClientModel.fromOverview(
-              id: client.userId ?? 0,
-              name: client.userName,
-              goal: client.goal,
-              status: client.status,
-              activity: client.activity,
-              projectionUsed: client.projectionUsed,
-            );
-            return OverviewClientItem(
-              userId: canMessage ? client.userId : null,
-              name: client.userName,
-              goal: client.goal,
-              projectionUsed: client.projectionUsed,
-              status: client.status,
-              activity: client.activity,
-              connectedAt: client.connectedAt,
-              onViewDetails: () {
-                TrainerClientActions.openClientDetails(clientModel);
-              },
-              onGiftProjection: () {
-                if (client.userId != null) {
-                  showGiftProjectionDialog(
-                    context: context,
-                    userId: client.userId!,
-                    clientName: client.userName,
-                  );
-                } else {
-                  Get.snackbar(
-                    "Error",
-                    "Unable to gift projection (Invalid client ID)",
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.white,
-                    colorText: AppColors.uiTitle,
-                  );
-                }
-              },
-              onDisconnect: () {
-                Get.defaultDialog(
-                  title: "Disconnect Client",
-                  middleText: "Are you sure you want to disconnect ${client.userName}?",
-                  textConfirm: "Yes, Disconnect",
-                  textCancel: "Cancel",
-                  confirmTextColor: Colors.white,
-                  buttonColor: const Color(0xFFE00018),
-                  onConfirm: () {
-                    Get.back();
+            if (statsController.errorMessage.value.isNotEmpty &&
+                statsController.clients.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
+                children: [
+                  const OverviewSectionHeader(
+                    title: "Overview",
+                    subtitle: "Your coaching activity at a glance",
+                  ),
+                  SizedBox(height: 24.sp),
+                  Text(
+                    statsController.errorMessage.value,
+                    textAlign: TextAlign.center,
+                    style: getTextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      lineHeight: 18,
+                      color: const Color(0xFF7C8A9A),
+                    ),
+                  ),
+                  SizedBox(height: 12.sp),
+                  Center(
+                    child: TextButton(
+                      onPressed: statsController.refresh,
+                      child: const Text('Retry'),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            final clientsList = statsController.clients.map((client) {
+              final bool canMessage = (client.userId ?? 0) > 0;
+              final clientModel = ClientModel.fromOverview(
+                id: client.userId ?? 0,
+                name: client.userName,
+                goal: client.goal,
+                status: client.status,
+                activity: client.activity,
+                projectionUsed: client.projectionUsed,
+              );
+              return OverviewClientItem(
+                userId: canMessage ? client.userId : null,
+                name: client.userName,
+                goal: client.goal,
+                projectionUsed: client.projectionUsed,
+                status: client.status,
+                activity: client.activity,
+                connectedAt: client.connectedAt,
+                onViewDetails: () {
+                  TrainerClientActions.openClientDetails(clientModel);
+                },
+                onGiftProjection: () {
+                  if (client.userId != null) {
+                    showGiftProjectionDialog(
+                      context: context,
+                      userId: client.userId!,
+                      clientName: client.userName,
+                    );
+                  } else {
                     Get.snackbar(
-                      "Disconnected",
-                      "Disconnected from ${client.userName}",
+                      "Error",
+                      "Unable to gift projection (Invalid client ID)",
                       snackPosition: SnackPosition.BOTTOM,
                       backgroundColor: Colors.white,
                       colorText: AppColors.uiTitle,
                     );
-                  },
-                );
-              },
-            );
-          }).toList();
-
-            return SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const OverviewSectionHeader(
-                  title: "Overview",
-                  subtitle: "Your coaching activity at a glance",
-                ),
-                SizedBox(height: 16.sp),
-                Obx(() {
-                  final stats = buildStats();
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 14.sp,
-                      mainAxisSpacing: 14.sp,
-                      childAspectRatio: 1.05,
-                    ),
-                    itemCount: stats.length,
-                    itemBuilder: (context, index) {
-                      return OverviewStatCard(item: stats[index]);
+                  }
+                },
+                onDisconnect: () {
+                  Get.defaultDialog(
+                    title: "Disconnect Client",
+                    middleText:
+                        "Are you sure you want to disconnect ${client.userName}?",
+                    textConfirm: "Yes, Disconnect",
+                    textCancel: "Cancel",
+                    confirmTextColor: Colors.white,
+                    buttonColor: const Color(0xFFE00018),
+                    onConfirm: () {
+                      Get.back();
+                      Get.snackbar(
+                        "Disconnected",
+                        "Disconnected from ${client.userName}",
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: Colors.white,
+                        colorText: AppColors.uiTitle,
+                      );
                     },
                   );
-                }),
-                SizedBox(height: 24.sp),
-                OverviewSectionTitleRow(
-                  title: "Clients",
-                  action: "View All",
-                  onTap: () {
-                    Get.toNamed(AppRoute.viewAllClients);
-                  },
-                ),
-                SizedBox(height: 6.sp),
-                Text(
-                  "Based on recent activity and progress trends",
-                  style: getTextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    lineHeight: 18,
-                    color: const Color(0xFF7C8A9A),
+                },
+              );
+            }).toList();
+
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(16.sp, 12.sp, 16.sp, 24.sp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const OverviewSectionHeader(
+                    title: "Overview",
+                    subtitle: "Your coaching activity at a glance",
                   ),
-                ),
-                SizedBox(height: 14.sp),
-                if (statsController.isLoading.value &&
-                    clientsList.isEmpty)
-                  const _ShimmerCard(height: 120)
-                else if (statsController.errorMessage.value.isNotEmpty &&
-                    clientsList.isEmpty)
-                  Center(
-                    child: Column(
-                      children: [
-                        Text(
-                          statsController.errorMessage.value,
-                          textAlign: TextAlign.center,
-                          style: getTextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            lineHeight: 18,
-                            color: const Color(0xFF7C8A9A),
-                          ),
-                        ),
-                        SizedBox(height: 8.sp),
-                        TextButton(
-                          onPressed: statsController.refresh,
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (clientsList.isEmpty)
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      "No clients found.",
-                      style: getTextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        lineHeight: 18,
-                        color: const Color(0xFF7C8A9A),
+                  SizedBox(height: 16.sp),
+                  Obx(() {
+                    final stats = buildStats();
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 14.sp,
+                        mainAxisSpacing: 14.sp,
+                        childAspectRatio: 1.05,
                       ),
-                    ),
-                  )
-                else
-                  OverviewClientsTable(items: clientsList),
-                SizedBox(height: 24.sp),
-                Text(
-                  "Today’s Actions",
-                  style: getTextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    lineHeight: 26,
-                    color: const Color(0xFF0F172A),
+                      itemCount: stats.length,
+                      itemBuilder: (context, index) {
+                        return OverviewStatCard(item: stats[index]);
+                      },
+                    );
+                  }),
+                  SizedBox(height: 24.sp),
+                  OverviewSectionTitleRow(
+                    title: "Clients",
+                    action: "View All",
+                    onTap: () {
+                      Get.toNamed(AppRoute.viewAllClients);
+                    },
                   ),
-                ),
-                Obx(() {
-                  final List<OverviewActionItem> list = statsController.todayActions.isEmpty
-                      ? actions
-                      : statsController.todayActions.map((action) {
-                          IconData icon;
-                          String cta;
-                          VoidCallback onTap;
+                  SizedBox(height: 6.sp),
+                  Text(
+                    "Based on recent activity and progress trends",
+                    style: getTextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      lineHeight: 18,
+                      color: const Color(0xFF7C8A9A),
+                    ),
+                  ),
+                  SizedBox(height: 14.sp),
+                  if (statsController.isLoading.value && clientsList.isEmpty)
+                    const _ShimmerCard(height: 120)
+                  else if (statsController.errorMessage.value.isNotEmpty &&
+                      clientsList.isEmpty)
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            statsController.errorMessage.value,
+                            textAlign: TextAlign.center,
+                            style: getTextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              lineHeight: 18,
+                              color: const Color(0xFF7C8A9A),
+                            ),
+                          ),
+                          SizedBox(height: 8.sp),
+                          TextButton(
+                            onPressed: statsController.refresh,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (clientsList.isEmpty)
+                    Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        "No clients found.",
+                        style: getTextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          lineHeight: 18,
+                          color: const Color(0xFF7C8A9A),
+                        ),
+                      ),
+                    )
+                  else
+                    OverviewClientsTable(items: clientsList),
+                  SizedBox(height: 24.sp),
+                  Text(
+                    "Today’s Actions",
+                    style: getTextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      lineHeight: 26,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 2.h,
+                  ),
+                  Obx(() {
+                    final List<OverviewActionItem> list = statsController
+                            .todayActions.isEmpty
+                        ? actions
+                        : statsController.todayActions.map((action) {
+                            IconData icon;
+                            String cta;
+                            VoidCallback onTap;
 
-                          final String link = action.link.toLowerCase();
-                          if (link.contains('client')) {
-                            icon = Icons.person_outline;
-                            cta = "GO TO CLIENTS";
-                            onTap = () => Get.to(() => const Viewallclients());
-                          } else if (link.contains('message')) {
-                            icon = Icons.notifications_none;
-                            cta = "GO TO MESSAGES";
-                            onTap = () => Get.to(() => ConversationListScreen());
-                          } else if (link.contains('calendar')) {
-                            icon = Icons.calendar_today_outlined;
-                            cta = "GO TO CALENDER";
-                            onTap = () => Get.to(() => CalenderDashboard());
-                          } else {
-                            icon = Icons.star_border;
-                            cta = "VIEW";
-                            onTap = () {};
-                          }
+                            final String link = action.link.toLowerCase();
+                            if (link.contains('client')) {
+                              icon = Icons.person_outline;
+                              cta = "GO TO CLIENTS";
+                              onTap =
+                                  () => Get.to(() => const Viewallclients());
+                            } else if (link.contains('message')) {
+                              icon = Icons.notifications_none;
+                              cta = "GO TO MESSAGES";
+                              onTap =
+                                  () => Get.to(() => SendMotivationScreen());
+                            } else if (link.contains('calendar')) {
+                              icon = Icons.calendar_today_outlined;
+                              cta = "GO TO CALENDER";
+                              onTap = () => Get.to(() => CalenderDashboard());
+                            } else {
+                              icon = Icons.star_border;
+                              cta = "VIEW";
+                              onTap = () {};
+                            }
 
-                          return OverviewActionItem(
-                            title: action.title,
-                            subtitle: action.desc,
-                            cta: cta,
-                            icon: icon,
-                            onTap: onTap,
-                          );
-                        }).toList();
+                            return OverviewActionItem(
+                              title: action.title,
+                              subtitle: action.desc,
+                              cta: cta,
+                              icon: icon,
+                              onTap: onTap,
+                            );
+                          }).toList();
 
-                  return Column(
-                    children: list
-                        .map((item) => OverviewActionCard(item: item))
-                        .toList(),
-                  );
-                }),
-                // SizedBox(height: 20.sp),
-                // OverviewRecentActivityCard(items: activities),
-                // SizedBox(height: 20.sp),
-                // const OverviewGrowBusinessCard(),
-              ],
-            ),
-          );
+                    return Column(
+                      children: list
+                          .map((item) => OverviewActionCard(item: item))
+                          .toList(),
+                    );
+                  }),
+                  // SizedBox(height: 20.sp),
+                  // OverviewRecentActivityCard(items: activities),
+                  // SizedBox(height: 20.sp),
+                  // const OverviewGrowBusinessCard(),
+                ],
+              ),
+            );
           }),
         ),
       ),

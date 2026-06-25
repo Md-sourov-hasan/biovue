@@ -365,8 +365,22 @@ class OverviewClientsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: items.map((item) => OverviewClientRow(item: item)).toList(),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: items
+            .map(
+              (item) => SizedBox(
+                width: 92.w,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 12.sp),
+                  child: OverviewClientRow(item: item),
+                ),
+              ),
+            )
+            .toList(),
+      ),
     );
   }
 }
@@ -482,9 +496,11 @@ class OverviewClientRow extends StatelessWidget {
                   onSelected: (value) {
                     if (value == 'view_details' && item.onViewDetails != null) {
                       item.onViewDetails!();
-                    } else if (value == 'gift_projection' && item.onGiftProjection != null) {
+                    } else if (value == 'gift_projection' &&
+                        item.onGiftProjection != null) {
                       item.onGiftProjection!();
-                    } else if (value == 'disconnect' && item.onDisconnect != null) {
+                    } else if (value == 'disconnect' &&
+                        item.onDisconnect != null) {
                       item.onDisconnect!();
                     }
                   },
@@ -630,7 +646,8 @@ class OverviewClientRow extends StatelessWidget {
                   ),
                   SizedBox(height: 4.sp),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.sp, vertical: 2.sp),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 6.sp, vertical: 2.sp),
                     decoration: BoxDecoration(
                       color: _getStatusBgColor(item.status),
                       borderRadius: BorderRadius.circular(8.sp),
