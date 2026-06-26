@@ -51,49 +51,59 @@ class CoachActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconData = _iconFromAction(item.iconName);
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 12.sp),
-      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 12.sp),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.sp),
-        border: Border.all(color: AppColors.uiBorder),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.uiCardShadow,
-            blurRadius: 6.sp,
-            offset: Offset(0, 3.sp),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 34.sp,
-            height: 34.sp,
-            decoration: BoxDecoration(
-              color: AppColors.primarybutton,
-              borderRadius: BorderRadius.circular(10.sp),
+    return InkWell(
+      onTap: item.onTap,
+      borderRadius: BorderRadius.circular(12.sp),
+      child: Container(
+        margin: EdgeInsets.only(bottom: 12.sp),
+        padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 12.sp),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.sp),
+          border: Border.all(color: AppColors.uiBorder),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.uiCardShadow,
+              blurRadius: 6.sp,
+              offset: Offset(0, 3.sp),
             ),
-            child: Icon(
-              iconData,
-              size: 18.sp,
-              color: Colors.white,
-            ),
-          ),
-          SizedBox(width: 12.sp),
-          Expanded(
-            child: Text(
-              item.title,
-              style: getTextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                lineHeight: 18,
-                color: AppColors.uiTitle,
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34.sp,
+              height: 34.sp,
+              decoration: BoxDecoration(
+                color: AppColors.primarybutton,
+                borderRadius: BorderRadius.circular(10.sp),
+              ),
+              child: Icon(
+                iconData,
+                size: 18.sp,
+                color: Colors.white,
               ),
             ),
-          ),
-        ],
+            SizedBox(width: 12.sp),
+            Expanded(
+              child: Text(
+                item.title,
+                style: getTextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  lineHeight: 18,
+                  color: AppColors.uiTitle,
+                ),
+              ),
+            ),
+            if (item.onTap != null)
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14.sp,
+                color: AppColors.uiMuted,
+              ),
+          ],
+        ),
       ),
     );
   }

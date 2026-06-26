@@ -9,9 +9,14 @@ class DashboardMetricsService {
 
   final NetworkCaller _networkCaller;
 
-  Future<DashboardMetricsResponseModel> fetchDashboardMetrics() async {
+  Future<DashboardMetricsResponseModel> fetchDashboardMetrics(
+    int userId,
+  ) async {
+    final String endpoint = userId > 0
+        ? ApiEndpoints.dashboardMetricsByUserId(userId.toString())
+        : ApiEndpoints.dashboardMetrics;
     final response = await _networkCaller.getRequest(
-      ApiEndpoints.dashboardMetrics,
+      endpoint,
       token: _authorizationToken,
     );
 

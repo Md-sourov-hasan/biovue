@@ -8,6 +8,7 @@ class GoalsRequestModel {
     this.waterTarget,
     this.startDate,
     this.endDate,
+    this.supplementRecommendation = const [],
   });
 
   final int clientId;
@@ -18,6 +19,7 @@ class GoalsRequestModel {
   final double? waterTarget;
   final String? startDate;
   final String? endDate;
+  final List<String> supplementRecommendation;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -32,6 +34,7 @@ class GoalsRequestModel {
         'start_date': startDate!.trim(),
       if (endDate != null && endDate!.trim().isNotEmpty)
         'end_date': endDate!.trim(),
+      'supplement_recommendation': supplementRecommendation,
     };
   }
 }
@@ -82,6 +85,7 @@ class GoalsDataModel {
     this.waterTarget,
     this.startDate,
     this.endDate,
+    this.supplementRecommendation = const [],
   });
 
   final int userId;
@@ -92,6 +96,7 @@ class GoalsDataModel {
   final double? waterTarget;
   final String? startDate;
   final String? endDate;
+  final List<String> supplementRecommendation;
 
   factory GoalsDataModel.fromDynamic(dynamic raw) {
     final Map<String, dynamic> json = _coerceToMap(raw);
@@ -108,6 +113,9 @@ class GoalsDataModel {
       waterTarget: _toDouble(json['water_target']),
       startDate: _toNullableText(json['start_date']),
       endDate: _toNullableText(json['end_date']),
+      supplementRecommendation: _toStringList(
+        json['supplement_recommendation'],
+      ),
     );
   }
 
@@ -202,5 +210,15 @@ class GoalsDataModel {
       return value.toDouble();
     }
     return double.tryParse(value.toString().trim());
+  }
+
+  static List<String> _toStringList(dynamic value) {
+    if (value is List) {
+      return value
+          .map((dynamic item) => (item ?? '').toString().trim())
+          .where((String s) => s.isNotEmpty)
+          .toList();
+    }
+    return const <String>[];
   }
 }

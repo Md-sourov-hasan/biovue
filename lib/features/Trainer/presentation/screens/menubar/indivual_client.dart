@@ -20,6 +20,8 @@ import 'package:biovue/features/Trainer/presentation/screens/menubar/utils/train
 import 'package:biovue/features/Trainer/presentation/screens/indivisual_progress/widgets/Indivisual/coach_actions_widgets.dart';
 import 'package:biovue/features/Trainer/presentation/screens/indivisual_progress/presentation/screens/progress_trend_detail_base.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_set_details_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_sets_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/presentation/program_edit.dart';
 
 class IndivualClient extends StatelessWidget {
   const IndivualClient({super.key});
@@ -44,6 +46,7 @@ class IndivualClient extends StatelessWidget {
         ? Get.find<IndivualClientController>()
         : Get.put(IndivualClientController(), permanent: true);
     metricsController.bindClient(client);
+
     final String progressTag = 'individual_progress_${client.id}';
     final progressController =
         Get.isRegistered<IndividualProgressController>(tag: progressTag)
@@ -52,11 +55,7 @@ class IndivualClient extends StatelessWidget {
                 IndividualProgressController(userId: client.id),
                 tag: progressTag,
               );
-    if (metricsController.dashboardMetrics.isEmpty &&
-        metricsController.dashboardMetricsError.value.isEmpty &&
-        !metricsController.isLoadingDashboardMetrics.value) {
-      metricsController.fetchDashboardMetrics();
-    }
+
     List<SummaryCardData> _placeholderSummaryCards() => <SummaryCardData>[
           const SummaryCardData(
             title: "Primary Goal",
@@ -376,6 +375,78 @@ class IndivualClient extends StatelessWidget {
                         ],
                       ),
               ),
+              SizedBox(height: 14.sp),
+              // ── Supplement Recommendations ──────────────────────────────
+              Text(
+                'Supplement Recommendations',
+                style: getTextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  lineHeight: 18,
+                  color: AppColors.uiTitle,
+                ),
+              ),
+              SizedBox(height: 8.sp),
+              Obx(
+                () {
+                  final selected = metricsController.selectedSupplements;
+                  return Wrap(
+                    spacing: 8.sp,
+                    runSpacing: 4.sp,
+                    children: IndivualClientController.supplementOptions
+                        .map((option) {
+                      final bool isSelected = selected.contains(option);
+                      return GestureDetector(
+                        onTap: () =>
+                            metricsController.toggleSupplement(option),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.sp,
+                            vertical: 7.sp,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.primarybutton
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(20.sp),
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.primarybutton
+                                  : AppColors.uiBorder,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isSelected)
+                                Padding(
+                                  padding: EdgeInsets.only(right: 4.sp),
+                                  child: Icon(
+                                    Icons.check_rounded,
+                                    size: 12.sp,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              Text(
+                                option,
+                                style: getTextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  lineHeight: 14,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : AppColors.uiBody,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
+              ),
               SizedBox(height: 12.sp),
               Obx(
                 () => SizedBox(
@@ -402,9 +473,53 @@ class IndivualClient extends StatelessWidget {
               ),
               SizedBox(height: 24.sp),
               CoachActionsSection(
-                items: client.coachActions.isNotEmpty
-                    ? client.coachActions
-                    : _fallbackCoachActions(),
+                items: [
+                  ActionTileData(
+                    title: 'Send Message',
+                    iconName: 'chat_bubble_outline',
+                    onTap: () => TrainerClientActions.openMessage(
+                      userId: metricsController.currentClientId.value,
+                      name: metricsController.currentClientName.value,
+                    ),
+                  ),
+                  ActionTileData(
+                    title: 'Add Motivation Note',
+                    iconName: 'edit_note',
+                  ),
+                  ActionTileData(
+                    title: 'Schedule Check-in',
+                    iconName: 'calendar_today',
+                  ),
+                  ActionTileData(
+                    title: 'Adjust Program',
+                    iconName: 'tune',
+                    onTap: () {
+                      final assigned =
+                          metricsController.assignedProgram.value;
+                      final programId = assigned?.id ??
+                          metricsController.currentProgramSetId.value;
+                      final programName =
+                          assigned?.name ?? 'Assigned Program';
+                      final String programGoal =
+                          assigned?.primaryGoal ?? 'General Wellness';
+                      final String programIntensity =
+                          assigned?.targetIntensity ?? 'Moderate';
+                      Get.to(
+                        () => ProgramEdit(
+                          program: ProgramModel(
+                            id: programId,
+                            name: programName,
+                            goal: programGoal,
+                            intensity: programIntensity,
+                            clientsCount: 1,
+                            status: 'Active',
+                            updatedAt: DateTime.now(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
               SizedBox(height: 20.sp),
               _ProgressTrendsDashboard(controller: progressController),
@@ -527,8 +642,17 @@ class IndivualClient extends StatelessWidget {
                     children: metricsController.trainerNotes
                         .map(
                           (note) => _NoteCard(
+                            noteId: note.id,
                             text: note.note,
                             subtitle: note.createdAt,
+                            onDelete: () =>
+                                metricsController.deleteTrainerNote(note.id),
+                            onEdit: () {
+                              metricsController.trainerNoteController.text =
+                                  note.note;
+                            },
+                            isDeletingStream:
+                                metricsController.deletingNoteId,
                           ),
                         )
                         .toList(),
@@ -2441,10 +2565,21 @@ class _LabeledField extends StatelessWidget {
 }
 
 class _NoteCard extends StatelessWidget {
+  final int noteId;
   final String text;
   final String? subtitle;
+  final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
+  final RxInt? isDeletingStream;
 
-  const _NoteCard({required this.text, this.subtitle});
+  const _NoteCard({
+    this.noteId = 0,
+    required this.text,
+    this.subtitle,
+    this.onDelete,
+    this.onEdit,
+    this.isDeletingStream,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2459,14 +2594,72 @@ class _NoteCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            text,
-            style: getTextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              lineHeight: 16,
-              color: AppColors.uiBody,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  text,
+                  style: getTextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    lineHeight: 16,
+                    color: AppColors.uiBody,
+                  ),
+                ),
+              ),
+              if (onEdit != null)
+                GestureDetector(
+                  onTap: onEdit,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 8.sp),
+                    child: Icon(
+                      Icons.edit_outlined,
+                      size: 16.sp,
+                      color: AppColors.primarybutton,
+                    ),
+                  ),
+                ),
+              if (onDelete != null) ...[
+                SizedBox(width: 4.sp),
+                isDeletingStream != null
+                    ? Obx(() {
+                        final bool isDeleting =
+                            isDeletingStream!.value == noteId && noteId > 0;
+                        return GestureDetector(
+                          onTap: isDeleting ? null : onDelete,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 4.sp),
+                            child: isDeleting
+                                ? SizedBox(
+                                    width: 14.sp,
+                                    height: 14.sp,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1.5,
+                                      color: AppColors.uiHighlightText,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 16.sp,
+                                    color: AppColors.uiHighlightText,
+                                  ),
+                          ),
+                        );
+                      })
+                    : GestureDetector(
+                        onTap: onDelete,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 4.sp),
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            size: 16.sp,
+                            color: AppColors.uiHighlightText,
+                          ),
+                        ),
+                      ),
+              ],
+            ],
           ),
           SizedBox(height: 6.sp),
           Text(

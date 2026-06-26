@@ -57,6 +57,29 @@ class TrainerNotesService {
     return true;
   }
 
+  Future<bool> deleteTrainerNote(int noteId) async {
+    final response = await _networkCaller.deleteRequest(
+      ApiEndpoints.deleteTrainerNoteById(noteId.toString()),
+      token: _authorizationToken,
+    );
+    AppLoggerHelper.debug(
+      'Trainer notes DELETE response: ${response.responseData}',
+    );
+
+    if (!response.isSuccess) {
+      String message = response.errorMessage;
+      final dynamic data = response.responseData;
+      if (data is Map<String, dynamic>) {
+        final dynamic apiMessage = data['message'] ?? data['error'];
+        if (apiMessage != null && apiMessage.toString().trim().isNotEmpty) {
+          message = apiMessage.toString();
+        }
+      }
+      throw Exception(message.isNotEmpty ? message : 'Failed to delete note');
+    }
+    return true;
+  }
+
   String? get _authorizationToken {
     final String? token = StorageService.token;
     if (token == null || token.isEmpty) return null;

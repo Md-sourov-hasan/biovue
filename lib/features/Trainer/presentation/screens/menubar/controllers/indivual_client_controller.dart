@@ -62,6 +62,22 @@ class IndivualClientController extends GetxController {
   final hydrationTargetController = TextEditingController();
   final TextEditingController trainerNoteController = TextEditingController();
 
+  /// Supplement checkboxes for coach-set goals
+  final RxList<String> selectedSupplements = <String>[].obs;
+
+  static const List<String> supplementOptions = <String>[
+    'Protein',
+    'Multivitamin',
+    'Creatine',
+    'Omega-3',
+    'Electrolytes',
+    'Vitamin D',
+    'Magnesium',
+    'Other',
+    'Amino Acids (BCAAs/Glutamine)',
+    'Pre-Workout',
+  ];
+
   final RxBool isSavingGoals = false.obs;
   final RxBool isLoadingGoals = false.obs;
   final RxString goalsSubmitError = ''.obs;
@@ -71,11 +87,11 @@ class IndivualClientController extends GetxController {
   final RxBool isLoadingTrainerNotes = false.obs;
   final RxBool isSavingTrainerNote = false.obs;
   final RxString trainerNotesError = ''.obs;
+  final RxInt deletingNoteId = 0.obs;
 
   @override
   void onInit() {
     super.onInit();
-    fetchDashboardMetrics();
   }
 
   Future<void> fetchDashboardMetrics() async {
@@ -88,7 +104,8 @@ class IndivualClientController extends GetxController {
 
     try {
       final DashboardMetricsResponseModel response =
-          await _dashboardMetricsService.fetchDashboardMetrics();
+          await _dashboardMetricsService
+              .fetchDashboardMetrics(currentClientId.value);
       dashboardMetrics.assignAll(response.items);
     } catch (e) {
       dashboardMetricsError.value = _normalizeErrorMessage(e);
@@ -130,10 +147,13 @@ class IndivualClientController extends GetxController {
     clientSummaryCards.clear();
     clientProjectionUsage.value = client.projectionUsage;
     clientCardError.value = '';
+    selectedSupplements.clear();
+    deletingNoteId.value = 0;
     fetchProgramSetDetails();
     fetchGoals();
     fetchTrainerNotes();
     fetchClientCard();
+    fetchDashboardMetrics();
   }
 
   Future<void> fetchClientCard() async {
@@ -195,6 +215,9 @@ class IndivualClientController extends GetxController {
 
       goalsStartDate.value = data.startDate ?? '';
       goalsEndDate.value = data.endDate ?? '';
+
+      // Load supplement checkboxes from API
+      selectedSupplements.assignAll(data.supplementRecommendation);
     } catch (_) {
       // Intentionally silent: keep inputs empty and hints visible.
     } finally {
@@ -255,14 +278,14 @@ class IndivualClientController extends GetxController {
     }
   }
 
-  Future<void> submitTrainerNote() async {
+  Future<bool> submitTrainerNote() async {
     if (isSavingTrainerNote.value || currentClientId.value <= 0) {
-      return;
+      return false;
     }
     final String note = trainerNoteController.text.trim();
     if (note.isEmpty) {
       _showInfo('Write a note before saving.');
-      return;
+      return false;
     }
     isSavingTrainerNote.value = true;
     trainerNotesError.value = '';
@@ -274,11 +297,35 @@ class IndivualClientController extends GetxController {
       trainerNoteController.clear();
       await fetchTrainerNotes();
       _showSuccess('Note saved successfully');
+      return true;
     } catch (e) {
       trainerNotesError.value = _normalizeErrorMessage(e);
       _showError(trainerNotesError.value);
+      return false;
     } finally {
       isSavingTrainerNote.value = false;
+    }
+  }
+
+  Future<void> deleteTrainerNote(int noteId) async {
+    if (deletingNoteId.value == noteId) return;
+    deletingNoteId.value = noteId;
+    try {
+      await _trainerNotesService.deleteTrainerNote(noteId);
+      trainerNotes.removeWhere((TrainerNote n) => n.id == noteId);
+      _showSuccess('Note deleted');
+    } catch (e) {
+      _showError(_normalizeErrorMessage(e));
+    } finally {
+      deletingNoteId.value = 0;
+    }
+  }
+
+  void toggleSupplement(String supplement) {
+    if (selectedSupplements.contains(supplement)) {
+      selectedSupplements.remove(supplement);
+    } else {
+      selectedSupplements.add(supplement);
     }
   }
 
@@ -356,6 +403,7 @@ class IndivualClientController extends GetxController {
           endDate: goalsEndDate.value.isNotEmpty
               ? goalsEndDate.value
               : _dateOnly(DateTime.now().add(const Duration(days: 90))),
+          supplementRecommendation: selectedSupplements.toList(),
         ),
       );
 

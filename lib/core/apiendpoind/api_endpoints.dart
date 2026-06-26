@@ -156,8 +156,14 @@ class ApiEndpoints {
   static String deleteNutritionLog(String id) => '$baseUrl/nutrition-logs/$id';
 
   static const String dashboardMetrics = '$baseUrl/dashboard-metrics';
+  static String dashboardMetricsByUserId(String id) =>
+      '$baseUrl/dashboard-metrics/$id';
   static const String goals = '$baseUrl/goals';
   static String goalsByUserId(String id) => '$baseUrl/get-goal/$id';
+  static String programContextByUserId(String id) =>
+      '$baseUrl/program-context/$id';
+  static String deleteTrainerNoteById(String id) =>
+      '$baseUrl/trainer-notes/$id';
 
   static String viewLogAiSuggest(String id) =>
       '$aiBaseUrl/habits/update/saved/?user_id=$id';

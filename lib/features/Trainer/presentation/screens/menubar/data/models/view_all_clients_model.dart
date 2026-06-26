@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class ViewAllClientsResponseModel {
   const ViewAllClientsResponseModel({
     required this.status,
@@ -90,10 +92,12 @@ class HabitCardData {
 class ActionTileData {
   final String title;
   final String iconName;
+  final VoidCallback? onTap;
 
   const ActionTileData({
     required this.title,
     required this.iconName,
+    this.onTap,
   });
 }
 
