@@ -9,6 +9,10 @@ import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models
 import 'package:biovue/features/Trainer/presentation/screens/menubar/data/models/trainer_notes_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_set_details_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/services/program_set_details_service.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_sets_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/data/services/program_sets_service.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/assign_program_model.dart';
+import 'package:biovue/features/Trainer/presentation/screens/programs/data/services/assign_program_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -19,19 +23,25 @@ class IndivualClientController extends GetxController {
     ClientCardService? clientCardService,
     TrainerNotesService? trainerNotesService,
     ProgramSetDetailsService? programSetDetailsService,
+    ProgramSetsService? programSetsService,
+    AssignProgramService? assignProgramService,
   })  : _dashboardMetricsService =
             dashboardMetricsService ?? DashboardMetricsService(),
         _goalsService = goalsService ?? GoalsService(),
         _clientCardService = clientCardService ?? ClientCardService(),
         _trainerNotesService = trainerNotesService ?? TrainerNotesService(),
         _programSetDetailsService =
-            programSetDetailsService ?? ProgramSetDetailsService();
+            programSetDetailsService ?? ProgramSetDetailsService(),
+        _programSetsService = programSetsService ?? ProgramSetsService(),
+        _assignProgramService = assignProgramService ?? AssignProgramService();
 
   final DashboardMetricsService _dashboardMetricsService;
   final GoalsService _goalsService;
   final ClientCardService _clientCardService;
   final TrainerNotesService _trainerNotesService;
   final ProgramSetDetailsService _programSetDetailsService;
+  final ProgramSetsService _programSetsService;
+  final AssignProgramService _assignProgramService;
 
   final RxList<DashboardMetricModel> dashboardMetrics =
       <DashboardMetricModel>[].obs;
@@ -41,6 +51,10 @@ class IndivualClientController extends GetxController {
       Rxn<ProgramSetDetailsModel>();
   final RxBool isLoadingAssignedProgram = false.obs;
   final RxString assignedProgramError = ''.obs;
+  final RxList<ProgramModel> availablePrograms = <ProgramModel>[].obs;
+  final RxBool isLoadingPrograms = false.obs;
+  final Rxn<ProgramModel> selectedProgramToAssign = Rxn<ProgramModel>();
+  final RxBool isAssigningProgram = false.obs;
   final RxInt currentClientId = 0.obs;
   final RxInt currentProgramSetId = 0.obs;
   final RxString currentClientName = ''.obs;
@@ -149,7 +163,9 @@ class IndivualClientController extends GetxController {
     clientCardError.value = '';
     selectedSupplements.clear();
     deletingNoteId.value = 0;
+    selectedProgramToAssign.value = null;
     fetchProgramSetDetails();
+    fetchAvailablePrograms();
     fetchGoals();
     fetchTrainerNotes();
     fetchClientCard();
@@ -455,6 +471,69 @@ class IndivualClientController extends GetxController {
 
   void _showSuccess(String message) {
     Get.snackbar('Success', message, snackPosition: SnackPosition.BOTTOM);
+  }
+
+  Future<void> fetchAvailablePrograms() async {
+    if (isLoadingPrograms.value) {
+      return;
+    }
+
+    isLoadingPrograms.value = true;
+
+    try {
+      final ProgramSetsResponseModel response =
+          await _programSetsService.fetchProgramSets();
+      availablePrograms.assignAll(response.items);
+    } catch (e) {
+      debugPrint('Error fetching available programs: $e');
+    } finally {
+      isLoadingPrograms.value = false;
+    }
+  }
+
+  Future<bool> assignProgramToClient() async {
+    if (isAssigningProgram.value) {
+      return false;
+    }
+
+    if (selectedProgramToAssign.value == null) {
+      _showInfo('Please select a program first.');
+      return false;
+    }
+
+    if (currentClientId.value <= 0) {
+      _showError('Client ID not found.');
+      return false;
+    }
+
+    isAssigningProgram.value = true;
+
+    try {
+      final response = await _assignProgramService.assignUsers(
+        AssignProgramUsersRequestModel(
+          programSetId: selectedProgramToAssign.value!.id,
+          userIds: <int>[currentClientId.value],
+        ),
+      );
+
+      _showSuccess(
+        response.message.isEmpty
+            ? 'Program assigned successfully.'
+            : response.message,
+      );
+
+      currentProgramSetId.value = selectedProgramToAssign.value!.id;
+      selectedProgramToAssign.value = null;
+
+      await fetchProgramSetDetails();
+      await fetchClientCard();
+      return true;
+    } catch (e) {
+      _showError(_normalizeErrorMessage(e));
+      return false;
+    } finally {
+      isAssigningProgram.value = false;
+    }
   }
 
   @override

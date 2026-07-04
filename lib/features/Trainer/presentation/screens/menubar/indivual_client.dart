@@ -278,14 +278,15 @@ class IndivualClient extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 10.sp),
-              Obx(
-                () => metricsController.isLoadingClientCard.value
-                    ? const _ProjectionUsageLoading()
-                    : _ProjectionUsageCard(
-                        item: metricsController.clientProjectionUsage.value,
-                      ),
-              ),
+              SizedBox(height: 20.sp),
+              Obx(() {
+                if (metricsController.isLoadingAssignedProgram.value) {
+                  return const _ConnectedProgramLoading();
+                }
+                return _ConnectedProgramCard(
+                  controller: metricsController,
+                );
+              }),
               SizedBox(height: 20.sp),
               _SectionTitle(
                 title: "Health & Habit Overview",
@@ -1745,19 +1746,6 @@ class _SummaryCardsLoading extends StatelessWidget {
   }
 }
 
-class _ProjectionUsageLoading extends StatelessWidget {
-  const _ProjectionUsageLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 44.w,
-      height: 110.sp,
-      child: _ShimmerTile(radius: 12, padding: 12),
-    );
-  }
-}
-
 class _HabitOverviewLoadingGrid extends StatelessWidget {
   const _HabitOverviewLoadingGrid();
 
@@ -1966,68 +1954,6 @@ class _SummaryMetricCard extends StatelessWidget {
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProjectionUsageCard extends StatelessWidget {
-  const _ProjectionUsageCard({required this.item});
-
-  final SummaryCardData item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44.w,
-      padding: EdgeInsets.all(12.sp),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.sp),
-        border: Border.all(color: AppColors.uiBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            item.title,
-            style: getTextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              lineHeight: 16,
-              color: AppColors.uiBody,
-            ),
-          ),
-          SizedBox(height: 4.sp),
-          Text(
-            "Used: 3/10",
-            style: getTextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              lineHeight: 18,
-              color: AppColors.uiTitle,
-            ),
-          ),
-          SizedBox(height: 2.sp),
-          Text(
-            item.value,
-            style: getTextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              lineHeight: 15,
-              color: AppColors.uiSubtitle,
-            ),
-          ),
-          Text(
-            item.subtitle,
-            style: getTextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              lineHeight: 15,
-              color: AppColors.uiSuccessText,
-            ),
           ),
         ],
       ),
@@ -2838,5 +2764,230 @@ IconData _iconFromName(String name) {
       return Icons.apple;
     default:
       return Icons.circle;
+  }
+}
+
+class _ConnectedProgramCard extends StatelessWidget {
+  const _ConnectedProgramCard({required this.controller});
+
+  final IndivualClientController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final hasActiveProgram = controller.assignedProgram.value != null;
+      final selectedProgram = controller.selectedProgramToAssign.value;
+      final isSelectedValid = selectedProgram != null &&
+          controller.availablePrograms.any((p) => p.id == selectedProgram.id);
+
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(16.sp),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.sp),
+          border: Border.all(color: AppColors.uiBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "CONNECTED PROGRAM",
+                  style: getTextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    lineHeight: 14,
+                    color: AppColors.uiMuted,
+                  ).copyWith(letterSpacing: 0.5),
+                ),
+                if (hasActiveProgram)
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 2.sp),
+                    decoration: BoxDecoration(
+                      color: AppColors.uiSuccessBg,
+                      borderRadius: BorderRadius.circular(12.sp),
+                    ),
+                    child: Text(
+                      (controller.assignedProgram.value!.status.isNotEmpty
+                          ? controller.assignedProgram.value!.status
+                          : "ACTIVE").toUpperCase(),
+                      style: getTextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        lineHeight: 12,
+                        color: AppColors.uiSuccessText,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (hasActiveProgram) ...[
+              SizedBox(height: 12.sp),
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(10.sp),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF6F6),
+                      borderRadius: BorderRadius.circular(10.sp),
+                    ),
+                    child: Icon(
+                      Icons.menu_book_outlined,
+                      color: const Color(0xFF18A0A8),
+                      size: 20.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.sp),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          controller.assignedProgram.value!.name,
+                          style: getTextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            lineHeight: 18,
+                            color: AppColors.uiTitle,
+                          ),
+                        ),
+                        SizedBox(height: 4.sp),
+                        Text(
+                          "${controller.assignedProgram.value!.durationLabel} • ${controller.assignedProgram.value!.primaryGoal}",
+                          style: getTextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w400,
+                            lineHeight: 14,
+                            color: AppColors.uiSubtitle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              SizedBox(height: 12.sp),
+              Text(
+                "No program assigned yet.",
+                style: getTextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.uiSubtitle,
+                ),
+              ),
+            ],
+            SizedBox(height: 16.sp),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 38.sp,
+                    padding: EdgeInsets.symmetric(horizontal: 12.sp),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.sp),
+                      border: Border.all(color: AppColors.uiBorder),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<ProgramModel>(
+                        dropdownColor: Colors.white,
+                        value: isSelectedValid ? selectedProgram : null,
+                        isExpanded: true,
+                        icon: Icon(Icons.keyboard_arrow_down,
+                            size: 18.sp, color: AppColors.uiMuted),
+                        hint: Text(
+                          "Select a program",
+                          style: getTextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            lineHeight: 16,
+                            color: AppColors.uiMuted,
+                          ),
+                        ),
+                        items: controller.availablePrograms.map((program) {
+                          return DropdownMenuItem<ProgramModel>(
+                            value: program,
+                            child: Text(
+                              program.name,
+                              style: getTextStyle(
+                               fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                lineHeight: 16,
+                                color: AppColors.uiBody,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (program) {
+                          controller.selectedProgramToAssign.value = program;
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.sp),
+                SizedBox(
+                  height: 38.sp,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF18A0A8),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.sp),
+                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 16.sp),
+                    ),
+                    onPressed: !isSelectedValid || controller.isAssigningProgram.value
+                        ? null
+                        : () => controller.assignProgramToClient(),
+                    child: controller.isAssigningProgram.value
+                        ? SizedBox(
+                            width: 16.sp,
+                            height: 16.sp,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            "Assign",
+                            style: getTextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _ConnectedProgramLoading extends StatelessWidget {
+  const _ConnectedProgramLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppShimmer(
+      child: Container(
+        width: double.infinity,
+        height: 120.sp,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.sp),
+          border: Border.all(color: AppColors.uiBorder),
+        ),
+      ),
+    );
   }
 }

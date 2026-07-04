@@ -11,11 +11,8 @@ class ClientCardService {
 
   Future<ClientCardResponseModel?> fetchClientCard(int userId) async {
     final response = await _networkCaller.getRequest(
-      ApiEndpoints.getClient,
+      ApiEndpoints.programContextByUserId(userId.toString()),
       token: _authorizationToken,
-      queryParams: <String, dynamic>{
-        'user_id': userId,
-      },
     );
 
     if (!response.isSuccess) {

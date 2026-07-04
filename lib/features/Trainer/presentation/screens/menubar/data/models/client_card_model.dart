@@ -16,66 +16,32 @@ class ClientCardResponseModel {
         : rawSuccess is num
             ? rawSuccess != 0
             : rawSuccess.toString().trim().toLowerCase() == 'true';
-    final ClientCardDataModel? data =
-        ClientCardDataModel.fromDynamic(json['data']);
+    final ClientCardDataModel? data = json['data'] != null
+        ? ClientCardDataModel.fromJson(json['data'] as Map<String, dynamic>)
+        : null;
     return ClientCardResponseModel(success: success, data: data);
   }
 }
 
 class ClientCardDataModel {
   const ClientCardDataModel({
-    required this.primaryGoalTitle,
-    required this.primaryGoalSubtitle,
-    required this.currentTrendStatus,
-    required this.currentTrendMeta,
-    required this.lastActivityTime,
-    required this.lastActivityMeta,
-    required this.consistencyScore,
-    required this.consistencyMeta,
-    required this.projectionUsed,
-    required this.projectionResetDays,
+    required this.programName,
+    required this.duration,
+    required this.primaryGoal,
+    required this.intensity,
   });
 
-  final String primaryGoalTitle;
-  final String primaryGoalSubtitle;
-  final String currentTrendStatus;
-  final String currentTrendMeta;
-  final String lastActivityTime;
-  final String lastActivityMeta;
-  final String consistencyScore;
-  final String consistencyMeta;
-  final String projectionUsed;
-  final String projectionResetDays;
+  final String programName;
+  final String duration;
+  final String primaryGoal;
+  final String intensity;
 
-  static ClientCardDataModel? fromDynamic(dynamic raw) {
-    final Map<String, dynamic>? data = _asMap(raw);
-    if (data == null) return null;
-
-    final Map<String, dynamic>? primaryGoal = _asMap(data['primary_goal']);
-    final Map<String, dynamic>? currentTrend = _asMap(data['current_trend']);
-    final Map<String, dynamic>? lastActivity = _asMap(data['last_activity']);
-    final Map<String, dynamic>? consistency = _asMap(data['consistency_score']);
-    final Map<String, dynamic>? projection = _asMap(data['projection_usage']);
-
+  factory ClientCardDataModel.fromJson(Map<String, dynamic> json) {
     return ClientCardDataModel(
-      primaryGoalTitle: _text(primaryGoal?['title'], fallback: '--'),
-      primaryGoalSubtitle: _text(
-        primaryGoal?['subtitle'],
-        fallback: 'Program duration -- weeks',
-      ),
-      currentTrendStatus: _text(currentTrend?['status'], fallback: '--'),
-      currentTrendMeta: _text(
-        currentTrend?['meta'],
-        fallback: 'Based on your current track status',
-      ),
-      lastActivityTime: _text(lastActivity?['time'], fallback: '--'),
-      lastActivityMeta: _text(lastActivity?['meta'], fallback: 'Status: --'),
-      consistencyScore: _text(consistency?['score'], fallback: '0%'),
-      consistencyMeta:
-          _text(consistency?['meta'], fallback: 'Habits adherence (Average)'),
-      projectionUsed: _text(projection?['used'], fallback: '0/10'),
-      projectionResetDays:
-          _text(projection?['reset_days'], fallback: 'Next reset: --'),
+      programName: (json['program_name'] ?? '').toString().trim(),
+      duration: (json['duration'] ?? '').toString().trim(),
+      primaryGoal: (json['primary_goal'] ?? '').toString().trim(),
+      intensity: (json['intensity'] ?? '').toString().trim(),
     );
   }
 
@@ -83,48 +49,32 @@ class ClientCardDataModel {
     return <SummaryCardData>[
       SummaryCardData(
         title: 'Primary Goal',
-        value: primaryGoalTitle,
-        subtitle: primaryGoalSubtitle,
+        value: primaryGoal.isNotEmpty ? primaryGoal : '--',
+        subtitle: '',
       ),
       SummaryCardData(
-        title: 'Current Trend',
-        value: currentTrendStatus,
-        subtitle: currentTrendMeta,
+        title: 'Program Name',
+        value: programName.isNotEmpty ? programName : '--',
+        subtitle: '',
       ),
       SummaryCardData(
-        title: 'Last Activity',
-        value: lastActivityTime,
-        subtitle: lastActivityMeta,
+        title: 'Duration',
+        value: duration.isNotEmpty ? duration : '--',
+        subtitle: '',
       ),
       SummaryCardData(
-        title: 'Consistency Score',
-        value: consistencyScore,
-        subtitle: consistencyMeta,
+        title: 'Intensity',
+        value: intensity.isNotEmpty ? intensity : '--',
+        subtitle: '',
       ),
     ];
   }
 
   SummaryCardData toProjectionCard() {
-    return SummaryCardData(
+    return const SummaryCardData(
       title: 'Projection Usage',
-      value: projectionResetDays,
-      subtitle: projectionUsed,
+      value: '--',
+      subtitle: '--',
     );
-  }
-
-  static Map<String, dynamic>? _asMap(dynamic value) {
-    if (value is Map<String, dynamic>) return value;
-    if (value is Map) {
-      return value.map((k, v) => MapEntry(k.toString(), v));
-    }
-    return null;
-  }
-
-  static String _text(dynamic value, {required String fallback}) {
-    final String text = (value ?? '').toString().trim();
-    if (text.isEmpty || text.toLowerCase() == 'null') {
-      return fallback;
-    }
-    return text;
   }
 }
