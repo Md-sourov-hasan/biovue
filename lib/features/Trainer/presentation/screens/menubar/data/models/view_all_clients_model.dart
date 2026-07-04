@@ -393,7 +393,7 @@ const List<HabitCardData> _defaultHabitCards = <HabitCardData>[
 
 const List<ActionTileData> _defaultCoachActions = <ActionTileData>[
   ActionTileData(title: 'Send Message', iconName: 'chat_bubble_outline'),
-  ActionTileData(title: 'Add Motivation Note', iconName: 'edit_note'),
+  // ActionTileData(title: 'Add Motivation Note', iconName: 'edit_note'),
   ActionTileData(title: 'Schedule Check-in', iconName: 'calendar_today'),
   ActionTileData(title: 'Adjust Program', iconName: 'tune'),
 ];

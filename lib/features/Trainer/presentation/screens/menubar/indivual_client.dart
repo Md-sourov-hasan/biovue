@@ -81,7 +81,7 @@ class IndivualClient extends StatelessWidget {
     List<ActionTileData> _fallbackCoachActions() => const <ActionTileData>[
           ActionTileData(
               title: 'Send Message', iconName: 'chat_bubble_outline'),
-          ActionTileData(title: 'Add Motivation Note', iconName: 'edit_note'),
+          // ActionTileData(title: 'Add Motivation Note', iconName: 'edit_note'),
           ActionTileData(
               title: 'Schedule Check-in', iconName: 'calendar_today'),
           ActionTileData(title: 'Adjust Program', iconName: 'tune'),
@@ -483,10 +483,10 @@ class IndivualClient extends StatelessWidget {
                       name: metricsController.currentClientName.value,
                     ),
                   ),
-                  ActionTileData(
-                    title: 'Add Motivation Note',
-                    iconName: 'edit_note',
-                  ),
+                  // ActionTileData(
+                  //   title: 'Add Motivation Note',
+                  //   iconName: 'edit_note',
+                  // ),
                   ActionTileData(
                     title: 'Schedule Check-in',
                     iconName: 'calendar_today',
