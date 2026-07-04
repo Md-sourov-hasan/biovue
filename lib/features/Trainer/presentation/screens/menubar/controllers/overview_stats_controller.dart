@@ -415,6 +415,47 @@ class OverviewStatsController extends GetxController {
     }
   }
 
+  Future<bool> disconnectClient(int userId) async {
+    final String? token = _authorizationToken;
+    if (token == null) {
+      EasyLoading.showError('Session expired. Please log in again.');
+      return false;
+    }
+
+    EasyLoading.show(status: 'Disconnecting client...');
+    try {
+      final response = await _networkCaller.postRequest(
+        ApiEndpoints.cancelConnectedUser,
+        body: <String, dynamic>{
+          'user_id': userId,
+        },
+        token: token,
+      );
+
+      EasyLoading.dismiss();
+
+      if (!response.isSuccess) {
+        EasyLoading.showError(
+          response.errorMessage.isNotEmpty
+              ? response.errorMessage
+              : 'Failed to disconnect client.',
+        );
+        return false;
+      }
+
+      final Map<String, dynamic>? data = _asStringMap(response.responseData);
+      final String message = data?['message'] ?? 'Successfully disconnected client.';
+      EasyLoading.showSuccess(message);
+
+      await refresh();
+      return true;
+    } catch (e) {
+      EasyLoading.dismiss();
+      EasyLoading.showError('Error: $e');
+      return false;
+    }
+  }
+
   @override
   void onClose() {
     _pendingMessagesWorker?.dispose();

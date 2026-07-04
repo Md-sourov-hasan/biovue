@@ -187,6 +187,17 @@ class Overview extends StatelessWidget {
                   }
                 },
                 onDisconnect: () {
+                  if (client.userId == null || client.userId! <= 0) {
+                    Get.snackbar(
+                      "Error",
+                      "Invalid client ID",
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: Colors.white,
+                      colorText: AppColors.uiTitle,
+                    );
+                    return;
+                  }
+
                   Get.defaultDialog(
                     title: "Disconnect Client",
                     middleText:
@@ -195,15 +206,9 @@ class Overview extends StatelessWidget {
                     textCancel: "Cancel",
                     confirmTextColor: Colors.white,
                     buttonColor: const Color(0xFFE00018),
-                    onConfirm: () {
+                    onConfirm: () async {
                       Get.back();
-                      Get.snackbar(
-                        "Disconnected",
-                        "Disconnected from ${client.userName}",
-                        snackPosition: SnackPosition.BOTTOM,
-                        backgroundColor: Colors.white,
-                        colorText: AppColors.uiTitle,
-                      );
+                      await statsController.disconnectClient(client.userId!);
                     },
                   );
                 },
