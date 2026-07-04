@@ -22,6 +22,7 @@ import 'package:biovue/features/Trainer/presentation/screens/indivisual_progress
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_set_details_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/data/models/program_sets_model.dart';
 import 'package:biovue/features/Trainer/presentation/screens/programs/presentation/program_edit.dart';
+import 'package:biovue/features/Trainer/presentation/screens/menubar/calenders.dart';
 
 class IndivualClient extends StatelessWidget {
   const IndivualClient({super.key});
@@ -490,6 +491,7 @@ class IndivualClient extends StatelessWidget {
                   ActionTileData(
                     title: 'Schedule Check-in',
                     iconName: 'calendar_today',
+                    onTap: () => Get.to(() => const Calenders()),
                   ),
                   ActionTileData(
                     title: 'Adjust Program',
