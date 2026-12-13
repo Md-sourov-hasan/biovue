@@ -87,8 +87,7 @@ class WelcomeController extends GetxController {
       final String planId = (StorageService.planId ?? '').trim();
       final String planName = (StorageService.planName ?? '').trim();
       final bool needsProfile = StorageService.shouldRouteToCameraAccess();
-      final bool hasPlan = planId.isNotEmpty &&
-          planId != 'null' &&
+      final bool hasPlan = (int.tryParse(planId) ?? 0) > 0 &&
           planName.isNotEmpty &&
           planName != 'null';
 

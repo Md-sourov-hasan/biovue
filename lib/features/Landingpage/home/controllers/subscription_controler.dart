@@ -8,6 +8,7 @@ import 'package:biovue/core/services/network_caller.dart';
 import 'package:biovue/core/services/storage_service.dart';
 import 'package:biovue/core/utils/constants/colors.dart';
 import 'package:biovue/core/utils/device/device_utility.dart';
+import 'package:biovue/features/User/controllers/plan/user_plan_access_controller.dart';
 import 'package:biovue/features/checkouut/controller/checkout_webview_controller.dart';
 import 'package:biovue/features/Landingpage/home/presentation/widgets/landingpage_widgets/subscription_card.dart';
 import 'package:biovue/features/checkouut/screen/checkout_webview.dart';
@@ -24,6 +25,7 @@ class SubscriptionPlan {
   final String period;
   final String planType;
   final String billingCycle;
+  final int? duration;
   final bool isCustom;
   final bool isFree;
   final String? trialNote;
@@ -40,6 +42,7 @@ class SubscriptionPlan {
     required this.period,
     required this.planType,
     required this.billingCycle,
+    this.duration,
     required this.isCustom,
     required this.isFree,
     this.trialNote,
@@ -235,7 +238,12 @@ class SubscriptionController extends GetxController {
     final String priceRaw = (json['price'] ?? '0').toString();
     final bool isEnterprise = name.trim().toLowerCase() == 'enterprise';
     final bool isCustom = billingCycle == 'custom' || isEnterprise;
-    final bool isFree = _isFreeTrialPlan(name, billingCycle);
+    final bool isFree = _isFreeTrialPlan(
+      name: name,
+      billingCycle: billingCycle,
+      duration: duration,
+      price: priceRaw,
+    );
     final String planType = (json['plan_type'] ?? '').toString().toLowerCase();
 
     final String price = isCustom ? 'Custom' : '\$${_normalizePrice(priceRaw)}';
@@ -341,11 +349,17 @@ class SubscriptionController extends GetxController {
     return normalized == 'true' || normalized == '1' || normalized == 'active';
   }
 
-  bool _isFreeTrialPlan(String name, String billingCycle) {
+  bool _isFreeTrialPlan({
+    required String name,
+    required String billingCycle,
+    required int? duration,
+    required String price,
+  }) {
     final String normalizedName = name.trim().toLowerCase();
-    if (normalizedName == 'free trial') return true;
-    if (billingCycle == 'days') return true;
-    return false;
+    final double? numericPrice = double.tryParse(price.trim());
+    return normalizedName.contains('trial') ||
+        billingCycle == 'days' ||
+        (duration != null && duration <= 7 && numericPrice == 0);
   }
 
   Map<String, dynamic>? _asStringMap(dynamic value) {
@@ -379,7 +393,7 @@ class SubscriptionController extends GetxController {
       return;
     }
     final String existingPlanId = (StorageService.planId ?? '').trim();
-    if (existingPlanId.isNotEmpty && existingPlanId != 'null') {
+    if ((int.tryParse(existingPlanId) ?? 0) > 0) {
       EasyLoading.showInfo(
         'You already have a plan.',
         duration: const Duration(seconds: 2),
@@ -396,6 +410,7 @@ class SubscriptionController extends GetxController {
         isFree: plan.isFree,
         isCustom: plan.isCustom,
         planType: plan.planType,
+        duration: plan.duration,
       );
       await _showAuthRequiredDialog();
       return;
@@ -443,8 +458,10 @@ class SubscriptionController extends GetxController {
       await StorageService.savePlanData(
         planId: plan.planId!.toString(),
         planName: plan.title,
-        planDuration: _resolvePlanDuration(plan.billingCycle),
+        planDuration: _resolvePlanDuration(plan),
+        activatedAt: DateTime.now(),
       );
+      await UserPlanAccessController.ensureRegistered().refresh(force: true);
       _navigateToOverview();
     } catch (e) {
       EasyLoading.showError('Failed to start free trial: $e');
@@ -503,7 +520,8 @@ class SubscriptionController extends GetxController {
         await StorageService.savePlanData(
           planId: plan.planId!.toString(),
           planName: plan.title,
-          planDuration: _resolvePlanDuration(plan.billingCycle),
+          planDuration: _resolvePlanDuration(plan),
+          activatedAt: DateTime.now(),
         );
         _navigateToOverview();
       }
@@ -569,8 +587,9 @@ class SubscriptionController extends GetxController {
     return 'monthly';
   }
 
-  int _resolvePlanDuration(String billingCycle) {
-    final String normalized = billingCycle.trim().toLowerCase();
+  int _resolvePlanDuration(SubscriptionPlan plan) {
+    if (plan.duration != null && plan.duration! > 0) return plan.duration!;
+    final String normalized = plan.billingCycle.trim().toLowerCase();
     if (normalized == 'yearly' ||
         normalized == 'annual' ||
         normalized == 'annually') {

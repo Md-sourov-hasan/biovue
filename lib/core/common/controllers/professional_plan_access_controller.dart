@@ -329,12 +329,23 @@ class ProfessionalPlanAccessController extends GetxController {
     hasUnlimitedProjectionCredits.value = capability.unlimitedProjectionCredits;
     projectionLimit.value = capability.projectionLimit;
 
+    final int totalDays = _resolveCycleDays(details);
+    final DateTime? storedActivation = StorageService.planActivatedAt;
+    final DateTime activatedAt = storedActivation ?? DateTime.now();
+    if (storedActivation == null) {
+      await StorageService.savePlanActivatedAt(activatedAt);
+    }
+    final DateTime? localExpiresAt = totalDays > 0
+        ? activatedAt.add(Duration(days: totalDays))
+        : null;
+
     final _PlanLimitStatus? limitStatus = await _fetchPlanLimitStatus();
     if (limitStatus != null) {
-      cycleTotalDays.value = 0;
-      cycleExpiresAt.value = limitStatus.expiredAt;
-      isPlanExpired.value = _hasExpired(limitStatus.expiredAt);
-      cycleDaysLeft.value = _calculateDaysLeft(limitStatus.expiredAt);
+      final DateTime? expiresAt = limitStatus.expiredAt ?? localExpiresAt;
+      cycleTotalDays.value = totalDays;
+      cycleExpiresAt.value = expiresAt;
+      isPlanExpired.value = _hasExpired(expiresAt);
+      cycleDaysLeft.value = _calculateDaysLeft(expiresAt);
       memberLimit.value = limitStatus.memberLimit;
 
       if (hasUnlimitedProjectionCredits.value) {
@@ -351,19 +362,9 @@ class ProfessionalPlanAccessController extends GetxController {
 
     memberLimit.value = details.memberLimit ?? 0;
 
-    final int totalDays = _resolveCycleDays(details);
     cycleTotalDays.value = totalDays;
 
-    DateTime? activatedAt = StorageService.planActivatedAt;
-    if (activatedAt == null) {
-      activatedAt = DateTime.now();
-      await StorageService.savePlanActivatedAt(activatedAt);
-    }
-
-    DateTime? expiresAt;
-    if (totalDays > 0) {
-      expiresAt = activatedAt.add(Duration(days: totalDays));
-    }
+    final DateTime? expiresAt = localExpiresAt;
 
     cycleExpiresAt.value = expiresAt;
     isPlanExpired.value = _hasExpired(expiresAt);
@@ -544,6 +545,9 @@ class ProfessionalPlanAccessController extends GetxController {
   int _resolveCycleDays(PlanDetails details) {
     if (details.duration != null && details.duration! > 0) {
       return details.duration!;
+    }
+    if (StorageService.planDuration > 0) {
+      return StorageService.planDuration;
     }
 
     switch (details.billingCycle.trim().toLowerCase()) {

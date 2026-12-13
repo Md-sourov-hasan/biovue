@@ -46,7 +46,10 @@ class UserSubscriptionPlan {
     return !isCustom && (parsedPrice ?? 0) <= 0;
   }
 
-  bool get isTrial => normalizedBillingCycle == 'days';
+  bool get isTrial =>
+      normalizedBillingCycle == 'days' ||
+      name.toLowerCase().contains('trial') ||
+      (isFree && duration != null && duration! <= 7);
 
   String get normalizedBillingCycle {
     final String normalized = billingCycle.trim().toLowerCase();
@@ -831,6 +834,11 @@ class UserSubscriptionBillingController extends GetxController {
   }
 
   int _resolvePlanDuration(UserSubscriptionPlan plan) {
+    if ((plan.isTrial || plan.isFree) &&
+        plan.duration != null &&
+        plan.duration! > 0) {
+      return plan.duration!;
+    }
     if (selectedBillingCycle.value == 'yearly' &&
         plan.normalizedBillingCycle == 'monthly') {
       return 365;

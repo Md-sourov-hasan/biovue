@@ -368,11 +368,21 @@ class UserPlanAccessController extends GetxController {
         : _fallbackProjectionLimit(_activePlanId);
     projectionLimit.value = projectionCap;
 
+    final int totalDays = _resolveCycleDays(details);
+    final DateTime? storedActivation = StorageService.planActivatedAt;
+    final DateTime activatedAt = storedActivation ?? DateTime.now();
+    if (storedActivation == null) {
+      await StorageService.savePlanActivatedAt(activatedAt);
+    }
+    final DateTime? localExpiresAt = totalDays > 0
+        ? activatedAt.add(Duration(days: totalDays))
+        : null;
+
     final _ProjectionLimitStatus? limitStatus =
         await _fetchProjectionLimitStatus();
     if (limitStatus != null) {
-      final DateTime? expiresAt = limitStatus.expiredAt;
-      cycleTotalDays.value = 0;
+      final DateTime? expiresAt = limitStatus.expiredAt ?? localExpiresAt;
+      cycleTotalDays.value = totalDays;
       cycleExpiresAt.value = expiresAt;
       isPlanExpired.value = _hasExpired(expiresAt);
       cycleDaysLeft.value = _calculateDaysLeft(expiresAt);
@@ -389,19 +399,9 @@ class UserPlanAccessController extends GetxController {
       return;
     }
 
-    final int totalDays = _resolveCycleDays(details);
     cycleTotalDays.value = totalDays;
 
-    DateTime? activatedAt = StorageService.planActivatedAt;
-    if (activatedAt == null) {
-      activatedAt = DateTime.now();
-      await StorageService.savePlanActivatedAt(activatedAt);
-    }
-
-    DateTime? expiresAt;
-    if (totalDays > 0) {
-      expiresAt = activatedAt.add(Duration(days: totalDays));
-    }
+    final DateTime? expiresAt = localExpiresAt;
 
     cycleExpiresAt.value = expiresAt;
     isPlanExpired.value = _hasExpired(expiresAt);
@@ -556,6 +556,9 @@ class UserPlanAccessController extends GetxController {
   int _resolveCycleDays(PlanDetails details) {
     if (details.duration != null && details.duration! > 0) {
       return details.duration!;
+    }
+    if (StorageService.planDuration > 0) {
+      return StorageService.planDuration;
     }
 
     switch (details.billingCycle) {

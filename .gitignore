@@ -10,9 +10,6 @@
 .idea/
 .project
 .settings/
-.vscode/
-.env
-.env.*
 
 # Flutter-specific/Dart-specific
 .dart_tool/
@@ -47,3 +44,5 @@ linux/flutter/ephemeral/
 
 # Windows-specific
 windows/flutter/ephemeral/
+config.bat
+node_modules

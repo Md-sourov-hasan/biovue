@@ -147,6 +147,7 @@ class StorageService {
   static const String _pendingPlanIsFreeKey = 'pending_plan_is_free';
   static const String _pendingPlanIsCustomKey = 'pending_plan_is_custom';
   static const String _pendingPlanTypeKey = 'pending_plan_type';
+  static const String _pendingPlanDurationKey = 'pending_plan_duration';
   static const String _measurementSystemKey = 'measurement_system';
   static const String _cameraAccessGrantedKey = 'camera_access_granted';
   static const String _galleryAccessGrantedKey = 'gallery_access_granted';
@@ -398,6 +399,7 @@ class StorageService {
       'is_free': isFree ?? false,
       'is_custom': isCustom ?? false,
       'plan_type': planType,
+      'duration': prefs.getInt(_pendingPlanDurationKey),
     };
   }
 
@@ -407,6 +409,7 @@ class StorageService {
     required bool isFree,
     required bool isCustom,
     String? planType,
+    int? duration,
   }) async {
     final prefs = _preferences;
     if (prefs == null) return;
@@ -423,6 +426,11 @@ class StorageService {
     await prefs.setString(_pendingPlanBillingKey, billingCycle);
     await prefs.setBool(_pendingPlanIsFreeKey, isFree);
     await prefs.setBool(_pendingPlanIsCustomKey, isCustom);
+    if (duration != null && duration > 0) {
+      await prefs.setInt(_pendingPlanDurationKey, duration);
+    } else {
+      await prefs.remove(_pendingPlanDurationKey);
+    }
   }
 
   static Future<void> clearPendingPlan() async {
@@ -433,6 +441,7 @@ class StorageService {
     await prefs.remove(_pendingPlanIsFreeKey);
     await prefs.remove(_pendingPlanIsCustomKey);
     await prefs.remove(_pendingPlanTypeKey);
+    await prefs.remove(_pendingPlanDurationKey);
   }
 
   static Future<void> savePlanActivatedAt(DateTime value) async {
