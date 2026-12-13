@@ -2,6 +2,7 @@ import 'package:biovue/core/core.dart';
 import 'package:biovue/core/services/app_flow_service.dart';
 import 'package:biovue/features/authentication/data/models/login_model.dart';
 import 'package:biovue/features/authentication/data/services/login_api_service.dart';
+import 'package:biovue/features/User/controllers/plan/user_plan_access_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
@@ -148,10 +149,23 @@ class LoginController extends GetxController {
       // Print stored data for verification
       StorageService.debugPrintStorageData();
 
-      // From now on, login should not continue into checkout or any extra
-      // post-login alert flow. If a pending plan exists, we clear it here so
-      // the user always follows the simpler login -> profile -> dashboard path.
-      await StorageService.clearPendingPlan();
+      final Map<String, dynamic>? pendingPlan = StorageService.pendingPlan;
+      final bool hasPendingFreeTrial =
+          pendingPlan != null && pendingPlan['is_free'] == true;
+      bool pendingFreeTrialFailed = false;
+      if (hasPendingFreeTrial) {
+        final bool activated = await _activatePendingFreeTrial(
+          authToken: _formatAuthToken(token: token, tokenType: tokenType),
+          pendingPlan: pendingPlan,
+        );
+        if (activated) {
+          await StorageService.clearPendingPlan();
+        } else {
+          pendingFreeTrialFailed = true;
+        }
+      } else {
+        await StorageService.clearPendingPlan();
+      }
 
       final String? createProfileRoute =
           AppFlowService.resolveCreateProfileRouteIfNeeded(
@@ -162,6 +176,10 @@ class LoginController extends GetxController {
 
       if (createProfileRoute != null) {
         Get.offAllNamed(createProfileRoute);
+        if (pendingFreeTrialFailed) {
+          EasyLoading.showError(
+              'Could not start your free trial. Please try again from Plans.');
+        }
         return;
       }
 
@@ -181,6 +199,10 @@ class LoginController extends GetxController {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         try {
           Get.offAllNamed(navigationRoute);
+          if (pendingFreeTrialFailed) {
+            EasyLoading.showError(
+                'Could not start your free trial. Please try again from Plans.');
+          }
         } catch (navError) {
           _showError('Navigation error: $navError');
         }
@@ -191,6 +213,57 @@ class LoginController extends GetxController {
     } finally {
       EasyLoading.dismiss();
       isSubmitting.value = false;
+    }
+  }
+
+  String _formatAuthToken({required String token, required String tokenType}) {
+    final String trimmedToken = token.trim();
+    if (trimmedToken.isEmpty) return '';
+    final String type = tokenType.trim();
+    if (type.isEmpty) return 'Bearer $trimmedToken';
+    return '${type[0].toUpperCase()}${type.substring(1)} $trimmedToken';
+  }
+
+  Future<bool> _activatePendingFreeTrial({
+    required String authToken,
+    required Map<String, dynamic>? pendingPlan,
+  }) async {
+    final int? planId = pendingPlan?['plan_id'] as int?;
+    if (planId == null || authToken.trim().isEmpty) return false;
+
+    try {
+      final String billingCycle =
+          (pendingPlan?['billing_cycle'] ?? '').toString().trim().toLowerCase();
+      final String billing = billingCycle == 'yearly' ||
+              billingCycle == 'annual' ||
+              billingCycle == 'annually'
+          ? 'annual'
+          : 'monthly';
+      final response = await NetworkCaller().postRequest(
+        ApiEndpoints.subscribe,
+        body: {'plan_id': planId, 'billing': billing},
+        token: authToken,
+        timeoutSeconds: 90,
+      );
+      if (!response.isSuccess) return false;
+
+      final int duration = (pendingPlan?['duration'] as int?) ??
+          (billingCycle == 'days' ? 7 : (billing == 'annual' ? 365 : 30));
+      await StorageService.savePlanData(
+        planId: planId.toString(),
+        planName: 'Free Trial',
+        planDuration: duration,
+        activatedAt: DateTime.now(),
+      );
+      try {
+        await UserPlanAccessController.ensureRegistered().refresh(force: true);
+      } catch (error) {
+        debugPrint('Free trial activated; plan refresh failed: $error');
+      }
+      return true;
+    } catch (error) {
+      debugPrint('Could not activate pending free trial: $error');
+      return false;
     }
   }
 
